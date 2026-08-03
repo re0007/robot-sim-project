@@ -48,3 +48,16 @@ Verified in RViz
 git add README.md
 git commit -m "docs: update project readme"
 git push
+
+## Run Gazebo Simulation
+
+```bash
+cd ~/robot_ws
+colcon build --packages-select robot_sim_project
+source install/setup.bash
+ros2 launch robot_sim_project gazebo.launch.py
+
+Notes:
+In VMware, Gazebo uses software rendering with LIBGL_ALWAYS_SOFTWARE=1.
+The robot arm can be spawned successfully in Gazebo.
+Current model includes visual, collision, and inertial properties.
