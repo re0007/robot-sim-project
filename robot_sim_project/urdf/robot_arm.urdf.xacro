@@ -1,38 +1,24 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="simple_robot_arm">
 
-  <material name="blue">
-    <color rgba="0.1 0.3 0.9 1.0"/>
-  </material>
-
-  <material name="orange">
-    <color rgba="1.0 0.45 0.05 1.0"/>
-  </material>
-
-  <material name="gray">
-    <color rgba="0.5 0.5 0.5 1.0"/>
-  </material>
-
-  <material name="red">
-    <color rgba="0.9 0.05 0.05 1.0"/>
-  </material>
+  <material name="blue"><color rgba="0.1 0.3 0.9 1.0"/></material>
+  <material name="orange"><color rgba="1.0 0.45 0.05 1.0"/></material>
+  <material name="green"><color rgba="0.1 0.75 0.25 1.0"/></material>
+  <material name="gray"><color rgba="0.5 0.5 0.5 1.0"/></material>
+  <material name="red"><color rgba="0.9 0.05 0.05 1.0"/></material>
 
   <link name="base_link">
     <visual>
-      <origin xyz="0 0 0.05" rpy="0 0 0"/>
-      <geometry>
-        <cylinder radius="0.3" length="0.1"/>
-      </geometry>
+      <origin xyz="0 0 0.05"/>
+      <geometry><cylinder radius="0.3" length="0.1"/></geometry>
       <material name="gray"/>
     </visual>
   </link>
 
   <link name="link1">
     <visual>
-      <origin xyz="0 0 0.45" rpy="0 0 0"/>
-      <geometry>
-        <box size="0.15 0.15 0.9"/>
-      </geometry>
+      <origin xyz="0 0 0.45"/>
+      <geometry><box size="0.16 0.16 0.9"/></geometry>
       <material name="blue"/>
     </visual>
   </link>
@@ -40,17 +26,15 @@
   <joint name="joint1" type="revolute">
     <parent link="base_link"/>
     <child link="link1"/>
-    <origin xyz="0 0 0.1" rpy="0 0 0"/>
+    <origin xyz="0 0 0.1"/>
     <axis xyz="0 0 1"/>
-    <limit lower="-3.14" upper="3.14" effort="10" velocity="1"/>
+    <limit lower="-3.14" upper="3.14" effort="20" velocity="1"/>
   </joint>
 
   <link name="link2">
     <visual>
-      <origin xyz="0.4 0 0" rpy="0 0 0"/>
-      <geometry>
-        <box size="0.8 0.12 0.12"/>
-      </geometry>
+      <origin xyz="0.4 0 0"/>
+      <geometry><box size="0.8 0.12 0.12"/></geometry>
       <material name="orange"/>
     </visual>
   </link>
@@ -58,25 +42,71 @@
   <joint name="joint2" type="revolute">
     <parent link="link1"/>
     <child link="link2"/>
-    <origin xyz="0 0 0.95" rpy="0 0 0"/>
+    <origin xyz="0 0 0.95"/>
     <axis xyz="0 1 0"/>
-    <limit lower="-1.57" upper="1.57" effort="10" velocity="1"/>
+    <limit lower="-1.57" upper="1.57" effort="20" velocity="1"/>
   </joint>
 
-  <link name="tool_link">
+  <link name="link3">
     <visual>
-      <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry>
-        <sphere radius="0.08"/>
-      </geometry>
+      <origin xyz="0.3 0 0"/>
+      <geometry><box size="0.6 0.10 0.10"/></geometry>
+      <material name="green"/>
+    </visual>
+  </link>
+
+  <joint name="joint3" type="revolute">
+    <parent link="link2"/>
+    <child link="link3"/>
+    <origin xyz="0.8 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.57" upper="1.57" effort="15" velocity="1"/>
+  </joint>
+
+  <link name="wrist_link">
+    <visual>
+      <origin xyz="0 0 0"/>
+      <geometry><sphere radius="0.08"/></geometry>
       <material name="red"/>
     </visual>
   </link>
 
-  <joint name="tool_joint" type="fixed">
-    <parent link="link2"/>
-    <child link="tool_link"/>
-    <origin xyz="0.85 0 0" rpy="0 0 0"/>
+  <joint name="wrist_joint" type="fixed">
+    <parent link="link3"/>
+    <child link="wrist_link"/>
+    <origin xyz="0.62 0 0"/>
+  </joint>
+
+  <link name="left_gripper">
+    <visual>
+      <origin xyz="0.12 0.06 0"/>
+      <geometry><box size="0.24 0.04 0.06"/></geometry>
+      <material name="gray"/>
+    </visual>
+  </link>
+
+  <joint name="left_gripper_joint" type="revolute">
+    <parent link="wrist_link"/>
+    <child link="left_gripper"/>
+    <origin xyz="0.05 0.04 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="0" upper="0.6" effort="5" velocity="1"/>
+  </joint>
+
+  <link name="right_gripper">
+    <visual>
+      <origin xyz="0.12 -0.06 0"/>
+      <geometry><box size="0.24 0.04 0.06"/></geometry>
+      <material name="gray"/>
+    </visual>
+  </link>
+
+  <joint name="right_gripper_joint" type="revolute">
+    <parent link="wrist_link"/>
+    <child link="right_gripper"/>
+    <origin xyz="0.05 -0.04 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-0.6" upper="0" effort="5" velocity="1"/>
   </joint>
 
 </robot>
