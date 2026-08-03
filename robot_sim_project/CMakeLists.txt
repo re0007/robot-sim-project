@@ -16,7 +16,12 @@ target_link_libraries(cmd_vel_publisher
     rclcpp::rclcpp
     ${geometry_msgs_TARGETS}
 )
-
+install(DIRECTORY
+  launch
+  urdf
+  rviz
+  DESTINATION share/${PROJECT_NAME}
+)
 install(TARGETS
   cmd_vel_publisher
   DESTINATION lib/${PROJECT_NAME}
