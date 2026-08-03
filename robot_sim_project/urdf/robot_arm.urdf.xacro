@@ -7,12 +7,49 @@
   <material name="gray"><color rgba="0.5 0.5 0.5 1.0"/></material>
   <material name="red"><color rgba="0.9 0.05 0.05 1.0"/></material>
 
+  <xacro:macro name="box_inertial" params="mass x y z">
+    <inertial>
+      <mass value="${mass}"/>
+      <origin xyz="0 0 0"/>
+      <inertia
+        ixx="${mass * (y*y + z*z) / 12.0}"
+        ixy="0"
+        ixz="0"
+        iyy="${mass * (x*x + z*z) / 12.0}"
+        iyz="0"
+        izz="${mass * (x*x + y*y) / 12.0}"/>
+    </inertial>
+  </xacro:macro>
+
+  <xacro:macro name="sphere_inertial" params="mass radius">
+    <inertial>
+      <mass value="${mass}"/>
+      <origin xyz="0 0 0"/>
+      <inertia
+        ixx="${0.4 * mass * radius * radius}"
+        ixy="0"
+        ixz="0"
+        iyy="${0.4 * mass * radius * radius}"
+        iyz="0"
+        izz="${0.4 * mass * radius * radius}"/>
+    </inertial>
+  </xacro:macro>
+
   <link name="base_link">
     <visual>
       <origin xyz="0 0 0.05"/>
       <geometry><cylinder radius="0.3" length="0.1"/></geometry>
       <material name="gray"/>
     </visual>
+    <collision>
+      <origin xyz="0 0 0.05"/>
+      <geometry><cylinder radius="0.3" length="0.1"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="3.0"/>
+      <origin xyz="0 0 0.05"/>
+      <inertia ixx="0.07" ixy="0" ixz="0" iyy="0.07" iyz="0" izz="0.135"/>
+    </inertial>
   </link>
 
   <link name="link1">
@@ -21,6 +58,11 @@
       <geometry><box size="0.16 0.16 0.9"/></geometry>
       <material name="blue"/>
     </visual>
+    <collision>
+      <origin xyz="0 0 0.45"/>
+      <geometry><box size="0.16 0.16 0.9"/></geometry>
+    </collision>
+    <xacro:box_inertial mass="1.2" x="0.16" y="0.16" z="0.9"/>
   </link>
 
   <joint name="joint1" type="revolute">
@@ -37,6 +79,11 @@
       <geometry><box size="0.8 0.12 0.12"/></geometry>
       <material name="orange"/>
     </visual>
+    <collision>
+      <origin xyz="0.4 0 0"/>
+      <geometry><box size="0.8 0.12 0.12"/></geometry>
+    </collision>
+    <xacro:box_inertial mass="0.9" x="0.8" y="0.12" z="0.12"/>
   </link>
 
   <joint name="joint2" type="revolute">
@@ -53,6 +100,11 @@
       <geometry><box size="0.6 0.10 0.10"/></geometry>
       <material name="green"/>
     </visual>
+    <collision>
+      <origin xyz="0.3 0 0"/>
+      <geometry><box size="0.6 0.10 0.10"/></geometry>
+    </collision>
+    <xacro:box_inertial mass="0.6" x="0.6" y="0.10" z="0.10"/>
   </link>
 
   <joint name="joint3" type="revolute">
@@ -65,10 +117,13 @@
 
   <link name="wrist_link">
     <visual>
-      <origin xyz="0 0 0"/>
       <geometry><sphere radius="0.08"/></geometry>
       <material name="red"/>
     </visual>
+    <collision>
+      <geometry><sphere radius="0.08"/></geometry>
+    </collision>
+    <xacro:sphere_inertial mass="0.2" radius="0.08"/>
   </link>
 
   <joint name="wrist_joint" type="fixed">
@@ -83,6 +138,11 @@
       <geometry><box size="0.24 0.04 0.06"/></geometry>
       <material name="gray"/>
     </visual>
+    <collision>
+      <origin xyz="0.12 0.06 0"/>
+      <geometry><box size="0.24 0.04 0.06"/></geometry>
+    </collision>
+    <xacro:box_inertial mass="0.1" x="0.24" y="0.04" z="0.06"/>
   </link>
 
   <joint name="left_gripper_joint" type="revolute">
@@ -99,6 +159,11 @@
       <geometry><box size="0.24 0.04 0.06"/></geometry>
       <material name="gray"/>
     </visual>
+    <collision>
+      <origin xyz="0.12 -0.06 0"/>
+      <geometry><box size="0.24 0.04 0.06"/></geometry>
+    </collision>
+    <xacro:box_inertial mass="0.1" x="0.24" y="0.04" z="0.06"/>
   </link>
 
   <joint name="right_gripper_joint" type="revolute">
