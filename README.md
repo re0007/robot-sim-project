@@ -1,13 +1,19 @@
 # robot-sim-project
 
-ROS 2 C++ robot simulation project on Ubuntu 26.04 + ROS 2 Lyrical.
+ROS 2 C++ robot simulation project built on Ubuntu 26.04 and ROS 2 Lyrical.
+
+This project demonstrates a basic robot simulation workflow, including a C++ ROS 2 node, RViz robot arm visualization, automatic joint motion, and Gazebo simulation.
 
 ## Features
 
 - ROS 2 C++ `/cmd_vel` publisher node
+- C++ automatic joint state demo node
 - RViz robot arm visualization
+- Gazebo robot arm simulation
 - 3-DOF robot arm model
 - Simple gripper model
+- URDF/Xacro robot description
+- Visual, collision, and inertial properties
 - Joint control using `joint_state_publisher_gui`
 
 ## Environment
@@ -18,6 +24,7 @@ ROS 2 C++ robot simulation project on Ubuntu 26.04 + ROS 2 Lyrical.
 - CMake
 - colcon
 - RViz
+- Gazebo Sim
 
 ## Build
 
@@ -30,34 +37,67 @@ Run Cmd Vel Publisher
 ros2 run robot_sim_project cmd_vel_publisher
 
 Run Robot Arm Visualization
+cd ~/robot_ws
+source install/setup.bash
 ros2 launch robot_sim_project display.launch.py
 
-In RViz:
+In RViz, use the joint sliders from joint_state_publisher_gui to move the robot arm.
+Recommended RViz settings:
 Fixed Frame: base_link
 RobotModel Description Source: File
 Description File:
 /home/qifu/robot_ws/install/robot_sim_project/share/robot_sim_project/urdf/robot_arm.urdf.xacro
 
-Current Progress
-Created ROS 2 workspace
-Created C++ control node
-Created robot arm URDF/Xacro model
-Added third joint and gripper
-Verified in RViz
-
-git add README.md
-git commit -m "docs: update project readme"
-git push
-
-## Run Gazebo Simulation
-
-```bash
+Run Automatic Joint Demo
+Terminal 1:
 cd ~/robot_ws
-colcon build --packages-select robot_sim_project
+source install/setup.bash
+ros2 run robot_sim_project joint_demo_publisher
+
+Terminal 2:
+cd ~/robot_ws
+source install/setup.bash
+ros2 launch robot_sim_project view_only.launch.py
+The robot arm will move automatically in RViz using published /joint_states.
+
+Run Gazebo Simulation
+cd ~/robot_ws
 source install/setup.bash
 ros2 launch robot_sim_project gazebo.launch.py
+In VMware, Gazebo may need software rendering. This project sets:
+LIBGL_ALWAYS_SOFTWARE=1
+inside the Gazebo launch file to improve compatibility with VMware graphics.
+Project Structure
+robot-sim-project/
+├── README.md
+└── robot_sim_project/
+    ├── CMakeLists.txt
+    ├── package.xml
+    ├── launch/
+    │   ├── display.launch.py
+    │   ├── gazebo.launch.py
+    │   └── view_only.launch.py
+    ├── src/
+    │   ├── cmd_vel_publisher.cpp
+    │   └── joint_demo_publisher.cpp
+    └── urdf/
+        └── robot_arm.urdf.xacro
 
-Notes:
-In VMware, Gazebo uses software rendering with LIBGL_ALWAYS_SOFTWARE=1.
-The robot arm can be spawned successfully in Gazebo.
-Current model includes visual, collision, and inertial properties.
+Current Progress
+Created ROS 2 workspace
+Created ROS 2 C++ package
+Created /cmd_vel publisher node
+Created robot arm URDF/Xacro model
+Added third joint
+Added simple gripper
+Added visual, collision, and inertial properties
+Verified robot model in RViz
+Verified robot arm spawn in Gazebo
+Added automatic joint motion demo
+
+Next Goals
+Add Gazebo joint control
+Add ros2_control configuration
+Add trajectory or position controller
+Improve robot arm model appearance
+Add project screenshots or demo GIF
