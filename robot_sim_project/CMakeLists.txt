@@ -8,23 +8,33 @@ endif()
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(geometry_msgs REQUIRED)
+find_package(sensor_msgs REQUIRED)
 
 add_executable(cmd_vel_publisher src/cmd_vel_publisher.cpp)
-
 target_link_libraries(cmd_vel_publisher
   PRIVATE
     rclcpp::rclcpp
     ${geometry_msgs_TARGETS}
 )
+
+add_executable(joint_demo_publisher src/joint_demo_publisher.cpp)
+target_link_libraries(joint_demo_publisher
+  PRIVATE
+    rclcpp::rclcpp
+    ${sensor_msgs_TARGETS}
+)
+
+install(TARGETS
+  cmd_vel_publisher
+  joint_demo_publisher
+  DESTINATION lib/${PROJECT_NAME}
+)
+
 install(DIRECTORY
   launch
   urdf
   rviz
   DESTINATION share/${PROJECT_NAME}
-)
-install(TARGETS
-  cmd_vel_publisher
-  DESTINATION lib/${PROJECT_NAME}
 )
 
 if(BUILD_TESTING)
