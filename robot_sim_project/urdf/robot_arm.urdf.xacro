@@ -1,5 +1,13 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="simple_robot_arm">
+  <link name="world"/>
+
+  <joint name="world_to_base" type="fixed">
+    <parent link="world"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 0.25" rpy="0 0 0"/>
+  </joint>
+
 
   <material name="blue"><color rgba="0.1 0.3 0.9 1.0"/></material>
   <material name="orange"><color rgba="1.0 0.45 0.05 1.0"/></material>
@@ -37,17 +45,17 @@
 
   <link name="base_link">
     <visual>
-      <origin xyz="0 0 0.05"/>
-      <geometry><cylinder radius="0.3" length="0.1"/></geometry>
+      <origin xyz="0 0 0.25"/>
+      <geometry><cylinder radius="1.0" length="0.5"/></geometry>
       <material name="gray"/>
     </visual>
     <collision>
-      <origin xyz="0 0 0.05"/>
-      <geometry><cylinder radius="0.3" length="0.1"/></geometry>
+      <origin xyz="0 0 0.25"/>
+      <geometry><cylinder radius="1.0" length="0.5"/></geometry>
     </collision>
     <inertial>
       <mass value="3.0"/>
-      <origin xyz="0 0 0.05"/>
+      <origin xyz="0 0 0.25"/>
       <inertia ixx="0.07" ixy="0" ixz="0" iyy="0.07" iyz="0" izz="0.135"/>
     </inertial>
   </link>
