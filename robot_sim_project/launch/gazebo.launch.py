@@ -1,51 +1,88 @@
 import os
 
-import xacro
 from ament_index_python.packages import get_package_share_directory
+
 from launch import LaunchDescription
-from launch.actions import ExecuteProcess, TimerAction
+from launch.actions import ExecuteProcess, RegisterEventHandler
+from launch.event_handlers import OnProcessExit
 from launch_ros.actions import Node
+
+import xacro
 
 
 def generate_launch_description():
-    package_name = "robot_sim_project"
-    package_share = get_package_share_directory(package_name)
+    package_share = get_package_share_directory("robot_sim_project")
+    urdf_file = os.path.join(package_share, "urdf", "robot_arm.urdf.xacro")
 
-    xacro_file = os.path.join(
-        package_share,
-        "urdf",
-        "robot_arm.urdf.xacro",
+    robot_description = {
+        "robot_description": xacro.process_file(urdf_file).toxml()
+    }
+
+    robot_state_publisher = Node(
+        package="robot_state_publisher",
+        executable="robot_state_publisher",
+        parameters=[robot_description],
+        output="screen",
     )
 
-    robot_description = xacro.process_file(xacro_file).toxml()
+    gazebo = ExecuteProcess(
+        cmd=["gz", "sim", "-r", "empty.sdf"],
+        output="screen",
+        additional_env={"LIBGL_ALWAYS_SOFTWARE": "1"},
+    )
 
-    return LaunchDescription([
-        ExecuteProcess(
-            cmd=["gz", "sim", "-r", "empty.sdf"],
-            additional_env={"LIBGL_ALWAYS_SOFTWARE": "1"},
-            output="screen",
-        ),
-        Node(
-            package="robot_state_publisher",
-            executable="robot_state_publisher",
-            parameters=[{"robot_description": robot_description}],
-            output="screen",
-        ),
-        TimerAction(
-            period=3.0,
-            actions=[
-                Node(
-                    package="ros_gz_sim",
-                    executable="create",
-                    arguments=[
-                        "-name", "simple_robot_arm",
-                        "-topic", "robot_description",
-                        "-x", "0",
-                        "-y", "0",
-                        "-z", "0",
-                    ],
-                    output="screen",
-                ),
-            ],
-        ),
-    ])
+    spawn_entity = Node(
+        package="ros_gz_sim",
+        executable="create",
+        arguments=[
+            "-name",
+            "robot_arm",
+            "-topic",
+            "robot_description",
+            "-x",
+            "0",
+            "-y",
+            "0",
+            "-z",
+            "0.05",
+        ],
+        output="screen",
+    )
+
+    joint_state_broadcaster_spawner = Node(
+        package="controller_manager",
+        executable="spawner",
+        arguments=["joint_state_broadcaster"],
+        output="screen",
+    )
+
+    arm_position_controller_spawner = Node(
+        package="controller_manager",
+        executable="spawner",
+        arguments=["arm_position_controller", "--param-file", "/home/qifu/robot_ws/install/robot_sim_project/share/robot_sim_project/config/ros2_controllers.yaml"],
+        output="screen",
+    )
+
+    start_joint_state_broadcaster = RegisterEventHandler(
+        OnProcessExit(
+            target_action=spawn_entity,
+            on_exit=[joint_state_broadcaster_spawner],
+        )
+    )
+
+    start_arm_position_controller = RegisterEventHandler(
+        OnProcessExit(
+            target_action=joint_state_broadcaster_spawner,
+            on_exit=[arm_position_controller_spawner],
+        )
+    )
+
+    return LaunchDescription(
+        [
+            robot_state_publisher,
+            gazebo,
+            spawn_entity,
+            start_joint_state_broadcaster,
+            start_arm_position_controller,
+        ]
+    )
