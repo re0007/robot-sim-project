@@ -63,6 +63,13 @@ def generate_launch_description():
         output="screen",
     )
 
+    gripper_position_controller_spawner = Node(
+        package="controller_manager",
+        executable="spawner",
+        arguments=["gripper_position_controller", "--param-file", "/home/qifu/robot_ws/install/robot_sim_project/share/robot_sim_project/config/ros2_controllers.yaml"],
+        output="screen",
+    )
+
     start_joint_state_broadcaster = RegisterEventHandler(
         OnProcessExit(
             target_action=spawn_entity,
@@ -77,6 +84,13 @@ def generate_launch_description():
         )
     )
 
+    start_gripper_position_controller = RegisterEventHandler(
+        OnProcessExit(
+            target_action=arm_position_controller_spawner,
+            on_exit=[gripper_position_controller_spawner],
+        )
+    )
+
     return LaunchDescription(
         [
             robot_state_publisher,
@@ -84,5 +98,6 @@ def generate_launch_description():
             spawn_entity,
             start_joint_state_broadcaster,
             start_arm_position_controller,
+            start_gripper_position_controller,
         ]
     )

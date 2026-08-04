@@ -8,10 +8,20 @@ controller_manager:
     arm_position_controller:
       type: forward_command_controller/ForwardCommandController
 
+    gripper_position_controller:
+      type: forward_command_controller/ForwardCommandController
+
 arm_position_controller:
   ros__parameters:
     joints:
       - shoulder_joint
       - elbow_joint
       - wrist_joint
+    interface_name: position
+
+gripper_position_controller:
+  ros__parameters:
+    joints:
+      - left_finger_joint
+      - right_finger_joint
     interface_name: position

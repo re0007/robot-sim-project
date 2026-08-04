@@ -169,11 +169,13 @@
     </inertial>
   </link>
 
-  <joint name="left_finger_joint" type="fixed">
-    <parent link="gripper_base"/>
-    <child link="left_finger"/>
-    <origin xyz="0 0.09 0.04"/>
-  </joint>
+<joint name="left_finger_joint" type="prismatic">
+  <parent link="gripper_base"/>
+  <child link="left_finger"/>
+  <origin xyz="0 0.09 0.04"/>
+  <axis xyz="0 1 0"/>
+  <limit lower="0.0" upper="0.04" effort="5" velocity="0.05"/>
+</joint>
 
   <link name="right_finger">
     <visual>
@@ -196,11 +198,13 @@
     </inertial>
   </link>
 
-  <joint name="right_finger_joint" type="fixed">
-    <parent link="gripper_base"/>
-    <child link="right_finger"/>
-    <origin xyz="0 -0.09 0.04"/>
-  </joint>
+<joint name="right_finger_joint" type="prismatic">
+  <parent link="gripper_base"/>
+  <child link="right_finger"/>
+  <origin xyz="0 -0.09 0.04"/>
+  <axis xyz="0 -1 0"/>
+  <limit lower="0.0" upper="0.04" effort="5" velocity="0.05"/>
+</joint>
 
   <ros2_control name="GazeboSystem" type="system">
     <hardware>
@@ -224,6 +228,19 @@
       <state_interface name="position"/>
       <state_interface name="velocity"/>
     </joint>
+
+<joint name="left_finger_joint">
+  <command_interface name="position"/>
+  <state_interface name="position"/>
+  <state_interface name="velocity"/>
+</joint>
+
+<joint name="right_finger_joint">
+  <command_interface name="position"/>
+  <state_interface name="position"/>
+  <state_interface name="velocity"/>
+</joint>
+
   </ros2_control>
 
   <gazebo>
