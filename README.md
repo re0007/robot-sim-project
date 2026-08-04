@@ -4,10 +4,6 @@ ROS 2 C++ robot simulation project built on Ubuntu 26.04 and ROS 2 Lyrical.
 
 This project demonstrates a basic robot simulation workflow, including a C++ ROS 2 node, RViz robot arm visualization, automatic joint motion, and Gazebo simulation.
 
-## Demo
-
-![Gazebo arm demo](docs/images/gazebo_arm_demo.png)
-
 ## Features
 
 - ROS 2 C++ `/cmd_vel` publisher node
@@ -73,7 +69,7 @@ LIBGL_ALWAYS_SOFTWARE=1
 ## inside the Gazebo launch file to improve compatibility with VMware graphics.
 Project Structure
 robot-sim-project/
-## README.md
+├── README.md
 └── robot_sim_project/
     ├── CMakeLists.txt
     ├── package.xml
