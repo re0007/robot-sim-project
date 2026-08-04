@@ -9,6 +9,8 @@ This project demonstrates a basic robot simulation workflow, including a C++ ROS
 
 ![Gazebo arm and gripper demo](docs/images/gazebo_arm_gripper_demo.gif)
 
+- [Resume project description](docs/resume_project.md)
+
 ## Project Highlights
 
 - Built a ROS 2 C++ robot simulation project from scratch on Ubuntu 26.04.
