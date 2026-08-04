@@ -15,6 +15,8 @@ This project demonstrates a basic robot simulation workflow, including a C++ ROS
 - URDF/Xacro robot description
 - Visual, collision, and inertial properties
 - Joint control using `joint_state_publisher_gui`
+- Gazebo gripper position controller
+- Automatic arm and gripper motion demo using C++
 
 ## Environment
 
@@ -117,4 +119,4 @@ cd ~/robot_ws
 source install/setup.bash
 ros2 run robot_sim_project gazebo_arm_demo
 
-## This C++ node publishes position commands to /arm_position_controller/commands, making the robot arm move automatically in Gazebo.
+## The C++ node publishes position commands to `/arm_position_controller/commands` and `/gripper_position_controller/commands`, making the robot arm move and the gripper open/close automatically in Gazebo.
