@@ -11,22 +11,18 @@ find_package(geometry_msgs REQUIRED)
 find_package(sensor_msgs REQUIRED)
 
 add_executable(cmd_vel_publisher src/cmd_vel_publisher.cpp)
-target_link_libraries(cmd_vel_publisher
-  PRIVATE
-    rclcpp::rclcpp
-    ${geometry_msgs_TARGETS}
-)
+target_link_libraries(cmd_vel_publisher PRIVATE rclcpp::rclcpp ${geometry_msgs_TARGETS})
 
 add_executable(joint_demo_publisher src/joint_demo_publisher.cpp)
-target_link_libraries(joint_demo_publisher
-  PRIVATE
-    rclcpp::rclcpp
-    ${sensor_msgs_TARGETS}
-)
+target_link_libraries(joint_demo_publisher PRIVATE rclcpp::rclcpp ${sensor_msgs_TARGETS})
+
+add_executable(gazebo_arm_demo src/gazebo_arm_demo.cpp)
+target_link_libraries(gazebo_arm_demo PRIVATE rclcpp::rclcpp ${std_msgs_TARGETS})
 
 install(TARGETS
   cmd_vel_publisher
   joint_demo_publisher
+  gazebo_arm_demo
   DESTINATION lib/${PROJECT_NAME}
 )
 
