@@ -28,7 +28,7 @@ public:
         0.15 + 0.06 * std::sin(t * 1.2)
       };
 
-      const double gripper_opening = 0.02 + 0.015 * std::sin(t * 1.5);
+      const double gripper_opening = 0.02 + 0.001 * std::sin(t * 0.2);
 
       std_msgs::msg::Float64MultiArray gripper_msg;
       gripper_msg.data = {
