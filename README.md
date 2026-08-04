@@ -7,7 +7,7 @@ This project demonstrates a basic robot simulation workflow, including a C++ ROS
 
 ## Video Demo
 
-[Gazebo arm and gripper demo](docs/images/gazebo_arm_gripper_demo.webm)
+![Gazebo arm and gripper demo](docs/images/gazebo_arm_gripper_demo.gif)
 
 ## Features
 
