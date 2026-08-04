@@ -58,7 +58,7 @@ Terminal 2:
 cd ~/robot_ws
 source install/setup.bash
 ros2 launch robot_sim_project view_only.launch.py
-The robot arm will move automatically in RViz using published /joint_states.
+## The robot arm will move automatically in RViz using published /joint_states.
 
 Run Gazebo Simulation
 cd ~/robot_ws
@@ -66,10 +66,10 @@ source install/setup.bash
 ros2 launch robot_sim_project gazebo.launch.py
 In VMware, Gazebo may need software rendering. This project sets:
 LIBGL_ALWAYS_SOFTWARE=1
-inside the Gazebo launch file to improve compatibility with VMware graphics.
+## inside the Gazebo launch file to improve compatibility with VMware graphics.
 Project Structure
 robot-sim-project/
-├── README.md
+## README.md
 └── robot_sim_project/
     ├── CMakeLists.txt
     ├── package.xml
@@ -101,3 +101,20 @@ Add ros2_control configuration
 Add trajectory or position controller
 Improve robot arm model appearance
 Add project screenshots or demo GIF
+
+## Run Gazebo Automatic Arm Demo
+
+Terminal 1:
+
+```bash
+cd ~/robot_ws
+source install/setup.bash
+ros2 launch robot_sim_project gazebo.launch.py
+
+Terminal 2:
+
+cd ~/robot_ws
+source install/setup.bash
+ros2 run robot_sim_project gazebo_arm_demo
+
+## This C++ node publishes position commands to /arm_position_controller/commands, making the robot arm move automatically in Gazebo.
