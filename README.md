@@ -9,6 +9,24 @@ This project demonstrates a basic robot simulation workflow, including a C++ ROS
 
 ![Gazebo arm and gripper demo](docs/images/gazebo_arm_gripper_demo.gif)
 
+## Project Highlights
+
+- Built a ROS 2 C++ robot simulation project from scratch on Ubuntu 26.04.
+- Created a 3-DOF robotic arm model with a simple gripper using URDF/Xacro.
+- Integrated the robot model with Gazebo Sim using ros2_control and gz_ros2_control.
+- Implemented C++ demo nodes to publish arm and gripper position commands.
+- Verified robot visualization in RViz and motion control in Gazebo.
+- Documented the full build, launch, and demo workflow for reproducibility.
+
+## Learning Outcomes
+
+- ROS 2 package structure and CMake configuration
+- C++ node development with rclcpp
+- URDF/Xacro robot modeling
+- ros2_control controller configuration
+- Gazebo simulation launch workflow
+- Git and GitHub project documentation
+
 ## Features
 
 - ROS 2 C++ `/cmd_vel` publisher node
