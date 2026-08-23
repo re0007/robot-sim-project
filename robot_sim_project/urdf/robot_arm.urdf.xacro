@@ -4,23 +4,23 @@
   <link name="base_link">
     <visual>
       <geometry>
-        <cylinder radius="0.25" length="0.12"/>
+        <cylinder radius="0.40" length="0.14"/>
       </geometry>
-      <origin xyz="0 0 0.06"/>
+      <origin xyz="0 0 0.07"/>
       <material name="gray">
         <color rgba="0.45 0.45 0.45 1"/>
       </material>
     </visual>
     <collision>
       <geometry>
-        <cylinder radius="0.25" length="0.12"/>
+        <cylinder radius="0.40" length="0.14"/>
       </geometry>
-      <origin xyz="0 0 0.06"/>
+      <origin xyz="0 0 0.07"/>
     </collision>
     <inertial>
-      <mass value="2.0"/>
-      <origin xyz="0 0 0.06"/>
-      <inertia ixx="0.03" ixy="0" ixz="0" iyy="0.03" iyz="0" izz="0.04"/>
+      <mass value="80.0"/>
+      <origin xyz="0 0 0.07"/>
+      <inertia ixx="1.20" ixy="0" ixz="0" iyy="1.20" iyz="0" izz="2.40"/>
     </inertial>
   </link>
 
@@ -50,7 +50,7 @@
   <joint name="shoulder_joint" type="revolute">
     <parent link="base_link"/>
     <child link="link1"/>
-    <origin xyz="0 0 0.12"/>
+    <origin xyz="0 0 0.14"/>
     <axis xyz="0 1 0"/>
     <limit lower="-1.57" upper="1.57" effort="20" velocity="1.0"/>
   </joint>

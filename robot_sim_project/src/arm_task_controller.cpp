@@ -16,11 +16,11 @@ class ArmTaskController : public rclcpp::Node
 public:
   ArmTaskController()
   : Node("arm_task_controller"),
-    arm_command_{0.0, -0.20, 0.15},
+    arm_command_{0.20, -0.45, 0.30},
     gripper_command_(0.02)
   {
-    action_scale_ = declare_parameter<double>("action_scale", 0.05);
-    gripper_action_scale_ = declare_parameter<double>("gripper_action_scale", 0.005);
+    action_scale_ = declare_parameter<double>("action_scale", 0.035);
+    gripper_action_scale_ = declare_parameter<double>("gripper_action_scale", 0.004);
 
     arm_publisher_ = create_publisher<std_msgs::msg::Float64MultiArray>(
       "/arm_position_controller/commands", 10);
@@ -73,11 +73,11 @@ private:
     }
 
     arm_command_[0] = clamp(
-      arm_command_[0] + clamp(msg.data[0], -1.0, 1.0) * action_scale_, -1.57, 1.57);
+      arm_command_[0] + clamp(msg.data[0], -1.0, 1.0) * action_scale_, -0.30, 1.20);
     arm_command_[1] = clamp(
-      arm_command_[1] + clamp(msg.data[1], -1.0, 1.0) * action_scale_, -1.57, 1.57);
+      arm_command_[1] + clamp(msg.data[1], -1.0, 1.0) * action_scale_, -1.30, 0.20);
     arm_command_[2] = clamp(
-      arm_command_[2] + clamp(msg.data[2], -1.0, 1.0) * action_scale_, -1.57, 1.57);
+      arm_command_[2] + clamp(msg.data[2], -1.0, 1.0) * action_scale_, -0.70, 0.90);
     gripper_command_ = clamp(
       gripper_command_ + clamp(msg.data[3], -1.0, 1.0) * gripper_action_scale_, 0.0, 0.04);
 
@@ -86,7 +86,7 @@ private:
 
   void reset_to_home()
   {
-    arm_command_ = {0.0, -0.20, 0.15};
+    arm_command_ = {0.20, -0.45, 0.30};
     gripper_command_ = 0.02;
     publish_commands();
   }

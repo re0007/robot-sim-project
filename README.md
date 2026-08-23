@@ -91,22 +91,13 @@ source install/setup.bash
 ros2 launch robot_sim_project gazebo.launch.py
 ```
 
-The launch file starts `pick_place_world.sdf`, which includes `ground_plane`, `task_table`, `target_cube`, and `robot_arm`.
+The launch file starts `pick_place_world.sdf`, which includes `ground_plane`, `task_table`, `target_cube`, and `robot_arm`. It also starts `arm_task_controller` after the ros2_control controllers are loaded, so the arm receives a stable home-pose command as soon as Gazebo is ready.
 
 VMware note: the launch file sets `LIBGL_ALWAYS_SOFTWARE=1` for Gazebo rendering compatibility.
 
 ## Run ROS Task Nodes
 
-Use separate terminals after Gazebo is running.
-
-Task controller:
-
-```bash
-cd ~/robot_ws
-source /opt/ros/lyrical/setup.bash
-source install/setup.bash
-ros2 run robot_sim_project arm_task_controller
-```
+Use separate terminals after Gazebo is running. `arm_task_controller` is started by `gazebo.launch.py`; run it manually only if you launched Gazebo another way.
 
 Observation publisher:
 

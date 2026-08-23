@@ -55,7 +55,7 @@ public:
 
     RCLCPP_INFO(
       get_logger(),
-      "Arm task evaluator started. Reward target pose: shoulder=0.35, elbow=-0.45, wrist=0.25, left_finger=0.025, right_finger=0.025.");
+      "Arm task evaluator started. Reward target pose: shoulder=0.45, elbow=-0.75, wrist=0.45, left_finger=0.025, right_finger=0.025.");
   }
 
 private:
@@ -148,7 +148,7 @@ private:
     step_count_ = 0;
   }
 
-  const std::array<double, 5> target_pose_ = {0.35, -0.45, 0.25, 0.025, 0.025};
+  const std::array<double, 5> target_pose_ = {0.45, -0.75, 0.45, 0.025, 0.025};
   double success_threshold_;
   double velocity_penalty_scale_;
   double success_reward_;

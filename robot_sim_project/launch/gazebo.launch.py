@@ -45,7 +45,7 @@ def generate_launch_description():
             "-y",
             "0",
             "-z",
-            "0.05",
+            "0",
         ],
         output="screen",
     )
@@ -71,6 +71,12 @@ def generate_launch_description():
         output="screen",
     )
 
+    arm_task_controller = Node(
+        package="robot_sim_project",
+        executable="arm_task_controller",
+        output="screen",
+    )
+
     start_joint_state_broadcaster = RegisterEventHandler(
         OnProcessExit(
             target_action=spawn_entity,
@@ -92,6 +98,13 @@ def generate_launch_description():
         )
     )
 
+    start_arm_task_controller = RegisterEventHandler(
+        OnProcessExit(
+            target_action=gripper_position_controller_spawner,
+            on_exit=[arm_task_controller],
+        )
+    )
+
     return LaunchDescription(
         [
             robot_state_publisher,
@@ -100,5 +113,6 @@ def generate_launch_description():
             start_joint_state_broadcaster,
             start_arm_position_controller,
             start_gripper_position_controller,
+            start_arm_task_controller,
         ]
     )
