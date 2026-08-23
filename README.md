@@ -39,7 +39,7 @@ flowchart LR
   D --> E[Gazebo robot arm]
   E -->|joint states| F[/joint_states/]
   F --> G[arm_observation_publisher]
-  G -->|10D observation| H[/arm_task/observation/]
+  G -->|20D observation| H[/arm_task/observation/]
   H --> I[arm_task_evaluator]
   B --> I
   I --> J[/arm_task/reward/]
@@ -150,7 +150,7 @@ ros2 service call /arm_task/reset std_srvs/srv/Trigger "{}"
 ```text
 /arm_task/observation
 type: std_msgs/msg/Float64MultiArray
-shape: 10
+shape: 20
 ```
 
 Observation order:
@@ -166,7 +166,17 @@ Observation order:
   elbow_vel,
   wrist_vel,
   left_finger_vel,
-  right_finger_vel
+  right_finger_vel,
+  end_effector_x,
+  end_effector_y,
+  end_effector_z,
+  target_cube_x,
+  target_cube_y,
+  target_cube_z,
+  ee_to_cube_x,
+  ee_to_cube_y,
+  ee_to_cube_z,
+  ee_to_cube_distance
 ]
 ```
 
@@ -182,20 +192,19 @@ Published topics:
 Evaluation vector:
 
 ```text
-[reward, pose_distance, velocity_norm, success, done, step_count]
+[reward, task_distance, velocity_norm, success, done, step_count]
 ```
 
 Current smoke-test reward:
 
 ```text
-reward = -distance_to_target_pose - 0.01 * velocity_norm
+reward = -end_effector_to_cube_distance - 0.01 * velocity_norm
 ```
 
-Current target pose:
+Current target cube position:
 
 ```text
-[shoulder, elbow, wrist, left_finger, right_finger]
-= [0.35, -0.45, 0.25, 0.025, 0.025]
+[x, y, z] = [0.65, 0.0, 0.90]
 ```
 
 ## Run Python RL Smoke Test
@@ -274,6 +283,6 @@ robot-sim-project/
 ## Current Limitations
 
 - The arm model is intentionally simple and has only 3 DOF plus a simple gripper.
-- The reward is currently based on target joint pose, not true cube grasp success.
+- The reward is currently based on approximate end-effector-to-cube distance, not true cube grasp success.
 - The PPO result is a smoke test, not a trained manipulation policy.
-- Future work should add cube pose observation, end-effector pose estimation, distance-based reward, and more stable task reset logic.
+- Future work should replace the fixed cube-position assumption with live Gazebo pose feedback and add grasp/lift success logic.

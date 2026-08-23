@@ -56,7 +56,7 @@ Output:
 
 Role:
 
-Publishes a fixed-order 10D observation vector containing joint positions and velocities.
+Publishes a fixed-order 20D observation vector containing joint positions, joint velocities, approximate end-effector position, target cube position, end-effector-to-cube vector, and end-effector-to-cube distance.
 
 ### `arm_task_evaluator`
 
@@ -84,7 +84,13 @@ Service:
 
 Role:
 
-Computes a first reward/done signal using distance to a target joint pose. It counts episode steps from received actions, not from high-frequency observations.
+Computes reward/done using the end-effector-to-cube distance contained in the 20D observation. It counts episode steps from received actions, not from high-frequency observations.
+
+Current reward:
+
+```text
+reward = -end_effector_to_cube_distance - 0.01 * velocity_norm
+```
 
 ## Python Environment
 
@@ -159,6 +165,8 @@ rl_training/ppo_smoke_eval_output.txt
 ## What This Proves
 
 - ROS 2 C++ nodes can expose an RL-style task interface.
+- The observation now includes a task-space signal, not only joint states.
+- Reward can use approximate end-effector-to-cube distance.
 - Python can call ROS services/topics and provide Gymnasium-style `reset()` / `step(action)`.
 - Stable-Baselines3 PPO can run against the environment.
 - A model can be saved and loaded for evaluation.
@@ -166,14 +174,15 @@ rl_training/ppo_smoke_eval_output.txt
 ## What It Does Not Prove Yet
 
 - It does not prove successful object grasping.
-- It does not use vision or cube pose in the reward.
+- The cube position is currently the known world initial position, not live Gazebo pose feedback.
+- The end-effector position is approximate forward kinematics, not a full TF-based or Gazebo-derived pose.
 - It does not solve full embodied manipulation.
 - It is not sim-to-real ready.
 
 ## Next Technical Improvements
 
-- Add `target_cube` pose observation.
-- Add end-effector pose calculation.
-- Replace target-pose reward with end-effector-to-cube distance reward.
+- Replace fixed target cube coordinates with live Gazebo pose feedback.
+- Replace simplified end-effector estimation with TF or a more complete forward-kinematics model.
+- Add gripper contact, cube lift, and success/failure conditions.
 - Improve robot home pose and joint limits for more natural task behavior.
 - Add video demonstration after the visual task behavior looks more natural.

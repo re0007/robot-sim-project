@@ -1,9 +1,11 @@
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <limits>
 #include <memory>
 #include <string>
 #include <unordered_map>
+#include <vector>
 
 #include "rclcpp/rclcpp.hpp"
 #include "sensor_msgs/msg/joint_state.hpp"
@@ -26,10 +28,17 @@ public:
 
     RCLCPP_INFO(
       get_logger(),
-      "Arm observation publisher started. /arm_task/observation order: shoulder_pos, elbow_pos, wrist_pos, left_finger_pos, right_finger_pos, shoulder_vel, elbow_vel, wrist_vel, left_finger_vel, right_finger_vel.");
+      "Arm observation publisher started. /arm_task/observation is 20D: joint positions, joint velocities, end-effector xyz, cube xyz, ee-to-cube xyz, distance.");
   }
 
 private:
+  struct Point3
+  {
+    double x;
+    double y;
+    double z;
+  };
+
   void publish_observation(const sensor_msgs::msg::JointState & joint_state)
   {
     std::unordered_map<std::string, std::size_t> joint_index;
@@ -38,7 +47,7 @@ private:
     }
 
     std_msgs::msg::Float64MultiArray observation;
-    observation.data.reserve(joint_names_.size() * 2);
+    observation.data.reserve(20);
 
     for (const auto & joint_name : joint_names_) {
       observation.data.push_back(read_value(joint_state.position, joint_index, joint_name));
@@ -48,7 +57,55 @@ private:
       observation.data.push_back(read_value(joint_state.velocity, joint_index, joint_name));
     }
 
+    const Point3 end_effector_position = estimate_end_effector_position(observation.data);
+    const Point3 vector_to_cube = {
+      target_cube_position_.x - end_effector_position.x,
+      target_cube_position_.y - end_effector_position.y,
+      target_cube_position_.z - end_effector_position.z
+    };
+    const double distance_to_cube = std::sqrt(
+      vector_to_cube.x * vector_to_cube.x +
+      vector_to_cube.y * vector_to_cube.y +
+      vector_to_cube.z * vector_to_cube.z);
+
+    observation.data.push_back(end_effector_position.x);
+    observation.data.push_back(end_effector_position.y);
+    observation.data.push_back(end_effector_position.z);
+    observation.data.push_back(target_cube_position_.x);
+    observation.data.push_back(target_cube_position_.y);
+    observation.data.push_back(target_cube_position_.z);
+    observation.data.push_back(vector_to_cube.x);
+    observation.data.push_back(vector_to_cube.y);
+    observation.data.push_back(vector_to_cube.z);
+    observation.data.push_back(distance_to_cube);
+
     observation_publisher_->publish(observation);
+  }
+
+  static Point3 estimate_end_effector_position(const std::vector<double> & observation)
+  {
+    const double shoulder = observation[0];
+    const double elbow = observation[1];
+    const double wrist = observation[2];
+
+    const double theta1 = shoulder;
+    const double theta2 = shoulder + elbow;
+    const double theta3 = shoulder + elbow + wrist;
+
+    Point3 position{
+      link1_length_ * std::sin(theta1) +
+        link2_length_ * std::sin(theta2) +
+        link3_length_ * std::sin(theta3) +
+        gripper_tip_length_ * std::sin(theta3),
+      0.0,
+      shoulder_height_ +
+        link1_length_ * std::cos(theta1) +
+        link2_length_ * std::cos(theta2) +
+        link3_length_ * std::cos(theta3) +
+        gripper_tip_length_ * std::cos(theta3)
+    };
+
+    return position;
   }
 
   static double read_value(
@@ -71,6 +128,13 @@ private:
     "left_finger_joint",
     "right_finger_joint"
   };
+
+  static constexpr double shoulder_height_ = 0.14;
+  static constexpr double link1_length_ = 0.8;
+  static constexpr double link2_length_ = 0.7;
+  static constexpr double link3_length_ = 0.45;
+  static constexpr double gripper_tip_length_ = 0.25;
+  const Point3 target_cube_position_ = {0.65, 0.0, 0.90};
 
   rclcpp::Publisher<std_msgs::msg::Float64MultiArray>::SharedPtr observation_publisher_;
   rclcpp::Subscription<sensor_msgs::msg::JointState>::SharedPtr joint_state_subscription_;

@@ -61,6 +61,7 @@ class ArmGazeboEnv(BaseEnv):
         self.node: Node = rclpy.create_node("arm_gazebo_env")
         self.step_timeout = step_timeout
         self.settle_time = settle_time
+        self.observation_size = 20
         self._data = StepData()
 
         self.action_pub = self.node.create_publisher(
@@ -82,7 +83,7 @@ class ArmGazeboEnv(BaseEnv):
             self.action_space = spaces.Box(
                 low=-1.0, high=1.0, shape=(4,), dtype=np.float32)
             self.observation_space = spaces.Box(
-                low=-np.inf, high=np.inf, shape=(10,), dtype=np.float32)
+                low=-np.inf, high=np.inf, shape=(self.observation_size,), dtype=np.float32)
 
     def reset(
         self,
@@ -158,7 +159,10 @@ class ArmGazeboEnv(BaseEnv):
         start = time.monotonic()
         while time.monotonic() - start < self.step_timeout:
             rclpy.spin_once(self.node, timeout_sec=0.05)
-            if self._data.observation is not None and self._data.observation.shape == (10,):
+            if (
+                self._data.observation is not None
+                and self._data.observation.shape == (self.observation_size,)
+            ):
                 return self._data.observation.copy()
         raise TimeoutError("Timed out waiting for /arm_task/observation")
 
@@ -187,7 +191,7 @@ class ArmGazeboEnv(BaseEnv):
         info: Dict[str, Any] = {}
         if self._data.evaluation is not None:
             values = self._data.evaluation.tolist()
-            keys = ["reward", "pose_distance", "velocity_norm", "success", "done", "step_count"]
+            keys = ["reward", "task_distance", "velocity_norm", "success", "done", "step_count"]
             info["evaluation"] = dict(zip(keys, values))
         return info
 

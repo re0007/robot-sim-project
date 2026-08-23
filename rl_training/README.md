@@ -23,7 +23,7 @@ It connects to the ROS 2 task interfaces:
 
 ## Prerequisites
 
-Start Gazebo and the ROS task nodes first:
+Start Gazebo first:
 
 ```bash
 cd ~/robot_ws
@@ -31,12 +31,11 @@ source install/setup.bash
 ros2 launch robot_sim_project gazebo.launch.py
 ```
 
-In separate terminals or background processes:
+`gazebo.launch.py` starts `arm_task_controller` automatically. Start the observation and evaluator nodes in separate terminals or background processes:
 
 ```bash
 cd ~/robot_ws
 source install/setup.bash
-ros2 run robot_sim_project arm_task_controller
 ros2 run robot_sim_project arm_observation_publisher
 ros2 run robot_sim_project arm_task_evaluator
 ```
@@ -52,7 +51,7 @@ python3 rl_training/random_policy_test.py --steps 10
 
 Expected result:
 
-- `reset()` returns a 10-dimensional observation.
+- `reset()` returns a 20-dimensional observation with joint state, approximate end-effector position, target cube position, end-effector-to-cube vector, and distance.
 - Each `step(action)` publishes a 4-dimensional action.
 - Each step returns observation, reward, terminated, truncated, and info.
 

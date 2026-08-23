@@ -55,28 +55,29 @@ public:
 
     RCLCPP_INFO(
       get_logger(),
-      "Arm task evaluator started. Reward target pose: shoulder=0.45, elbow=-0.75, wrist=0.45, left_finger=0.025, right_finger=0.025.");
+      "Arm task evaluator started. Reward uses end-effector to target-cube distance from the 20D observation.");
   }
 
 private:
   void evaluate(const std_msgs::msg::Float64MultiArray & observation)
   {
-    if (observation.data.size() != 10) {
+    if (observation.data.size() != observation_size_) {
       RCLCPP_WARN(
         get_logger(),
-        "Ignoring /arm_task/observation with %zu values. Expected 10 values.",
-        observation.data.size());
+        "Ignoring /arm_task/observation with %zu values. Expected %zu values.",
+        observation.data.size(),
+        observation_size_);
       return;
     }
 
-    const double pose_distance = compute_pose_distance(observation.data);
+    const double task_distance = observation.data[distance_index_];
     const double velocity_norm = compute_velocity_norm(observation.data);
 
-    const bool success = pose_distance < success_threshold_;
+    const bool success = task_distance < success_threshold_;
     const bool timeout = step_count_ >= max_steps_;
     const bool done = success || timeout;
 
-    double reward = -pose_distance - velocity_penalty_scale_ * velocity_norm;
+    double reward = -task_distance - velocity_penalty_scale_ * velocity_norm;
     if (success) {
       reward += success_reward_;
     }
@@ -84,17 +85,7 @@ private:
     publish_scalar(reward_publisher_, reward);
     publish_bool(success_publisher_, success);
     publish_bool(done_publisher_, done);
-    publish_metrics(reward, pose_distance, velocity_norm, success, done);
-  }
-
-  double compute_pose_distance(const std::vector<double> & observation) const
-  {
-    double sum_squared_error = 0.0;
-    for (std::size_t i = 0; i < target_pose_.size(); ++i) {
-      const double error = observation[i] - target_pose_[i];
-      sum_squared_error += error * error;
-    }
-    return std::sqrt(sum_squared_error);
+    publish_metrics(reward, task_distance, velocity_norm, success, done);
   }
 
   static double compute_velocity_norm(const std::vector<double> & observation)
@@ -108,7 +99,7 @@ private:
 
   void publish_metrics(
     double reward,
-    double pose_distance,
+    double task_distance,
     double velocity_norm,
     bool success,
     bool done)
@@ -116,7 +107,7 @@ private:
     std_msgs::msg::Float64MultiArray msg;
     msg.data = {
       reward,
-      pose_distance,
+      task_distance,
       velocity_norm,
       success ? 1.0 : 0.0,
       done ? 1.0 : 0.0,
@@ -148,7 +139,8 @@ private:
     step_count_ = 0;
   }
 
-  const std::array<double, 5> target_pose_ = {0.45, -0.75, 0.45, 0.025, 0.025};
+  static constexpr std::size_t observation_size_ = 20;
+  static constexpr std::size_t distance_index_ = 19;
   double success_threshold_;
   double velocity_penalty_scale_;
   double success_reward_;
