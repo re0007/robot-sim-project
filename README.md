@@ -26,6 +26,7 @@ This demo shows the robot arm running in the Gazebo table-and-cube task scene wh
 - Added an RL-oriented task control interface with action, commanded-state, and reset APIs.
 - Added a low-dimensional observation publisher for future reinforcement learning environments.
 - Added a task evaluator that publishes reward, done, success, and evaluation metrics.
+- Added a Python RL environment wrapper with `reset()` and `step(action)` for random-policy smoke tests.
 - Implemented C++ demo nodes to publish arm and gripper position commands.
 - Verified robot visualization in RViz and motion control in Gazebo.
 - Documented the full build, launch, and demo workflow for reproducibility.
@@ -49,6 +50,7 @@ This demo shows the robot arm running in the Gazebo table-and-cube task scene wh
 - RL-oriented task action topic and reset service
 - Low-dimensional `/arm_task/observation` topic
 - Reward and done topics for RL-style episode evaluation
+- Python RL environment wrapper in `rl_training/`
 - 3-DOF robot arm model
 - Simple gripper model
 - URDF/Xacro robot description
@@ -285,3 +287,39 @@ ros2 topic echo --once /arm_task/done
 ros2 topic echo --once /arm_task/evaluation
 ros2 service call /arm_task/evaluator_reset std_srvs/srv/Trigger "{}"
 ```
+
+## Run Python RL Environment Smoke Test
+
+The first Python-side environment wrapper is located in:
+
+```text
+rl_training/arm_gazebo_env.py
+```
+
+It provides:
+
+- `reset()`: calls `/arm_task/reset` and `/arm_task/evaluator_reset`, then returns the latest observation
+- `step(action)`: publishes to `/arm_task/action`, then returns observation, reward, terminated, truncated, and info
+
+Run the random-policy smoke test after Gazebo and the three task nodes are running:
+
+```bash
+cd ~/robot_ws/src/robot-sim-project
+source /opt/ros/lyrical/setup.bash
+source ~/robot_ws/install/setup.bash
+python3 rl_training/random_policy_test.py --steps 10
+```
+
+Sample output:
+
+```text
+rl_training/random_policy_sample_output.txt
+```
+
+Current dependency status:
+
+- `rclpy`: available
+- `numpy`: available
+- `gymnasium`: optional, not installed in the current VM
+- `stable-baselines3`: not installed yet
+- `torch`: not installed yet
