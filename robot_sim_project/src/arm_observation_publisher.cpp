@@ -10,6 +10,7 @@
 #include "rclcpp/rclcpp.hpp"
 #include "sensor_msgs/msg/joint_state.hpp"
 #include "std_msgs/msg/float64_multi_array.hpp"
+#include "tf2_msgs/msg/tf_message.hpp"
 
 class ArmObservationPublisher : public rclcpp::Node
 {
@@ -17,6 +18,8 @@ public:
   ArmObservationPublisher()
   : Node("arm_observation_publisher")
   {
+    target_cube_pose_index_ = declare_parameter<int>("target_cube_pose_index", 2);
+
     observation_publisher_ = create_publisher<std_msgs::msg::Float64MultiArray>(
       "/arm_task/observation", 10);
 
@@ -24,6 +27,12 @@ public:
       "/joint_states", 10,
       [this](const sensor_msgs::msg::JointState::SharedPtr msg) {
         publish_observation(*msg);
+      });
+
+    world_pose_subscription_ = create_subscription<tf2_msgs::msg::TFMessage>(
+      "/world/pick_place_world/pose/info", 10,
+      [this](const tf2_msgs::msg::TFMessage::SharedPtr msg) {
+        update_target_cube_pose(*msg);
       });
 
     RCLCPP_INFO(
@@ -108,6 +117,34 @@ private:
     return position;
   }
 
+  void update_target_cube_pose(const tf2_msgs::msg::TFMessage & msg)
+  {
+    if (target_cube_pose_index_ < 0) {
+      RCLCPP_WARN_THROTTLE(
+        get_logger(),
+        *get_clock(),
+        5000,
+        "target_cube_pose_index is negative. Keeping fallback cube pose.");
+      return;
+    }
+
+    const auto index = static_cast<std::size_t>(target_cube_pose_index_);
+    if (index >= msg.transforms.size()) {
+      RCLCPP_WARN_THROTTLE(
+        get_logger(),
+        *get_clock(),
+        5000,
+        "Pose bridge message has %zu transforms, but target_cube_pose_index is %zu. Keeping fallback cube pose.",
+        msg.transforms.size(),
+        index);
+      return;
+    }
+
+    const auto & translation = msg.transforms[index].transform.translation;
+    target_cube_position_ = {translation.x, translation.y, translation.z};
+    has_live_cube_pose_ = true;
+  }
+
   static double read_value(
     const std::vector<double> & values,
     const std::unordered_map<std::string, std::size_t> & joint_index,
@@ -134,10 +171,13 @@ private:
   static constexpr double link2_length_ = 0.7;
   static constexpr double link3_length_ = 0.45;
   static constexpr double gripper_tip_length_ = 0.25;
-  const Point3 target_cube_position_ = {0.65, 0.0, 0.90};
+  int target_cube_pose_index_;
+  bool has_live_cube_pose_ = false;
+  Point3 target_cube_position_ = {0.65, 0.0, 0.90};
 
   rclcpp::Publisher<std_msgs::msg::Float64MultiArray>::SharedPtr observation_publisher_;
   rclcpp::Subscription<sensor_msgs::msg::JointState>::SharedPtr joint_state_subscription_;
+  rclcpp::Subscription<tf2_msgs::msg::TFMessage>::SharedPtr world_pose_subscription_;
 };
 
 int main(int argc, char * argv[])

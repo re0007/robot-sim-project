@@ -91,7 +91,7 @@ source install/setup.bash
 ros2 launch robot_sim_project gazebo.launch.py
 ```
 
-The launch file starts `pick_place_world.sdf`, which includes `ground_plane`, `task_table`, `target_cube`, and `robot_arm`. It also starts `arm_task_controller` after the ros2_control controllers are loaded, so the arm receives a stable home-pose command as soon as Gazebo is ready.
+The launch file starts `pick_place_world.sdf`, which includes `ground_plane`, `task_table`, `target_cube`, and `robot_arm`. It also starts a Gazebo-to-ROS pose bridge and starts `arm_task_controller` after the ros2_control controllers are loaded, so the arm receives a stable home-pose command as soon as Gazebo is ready.
 
 VMware note: the launch file sets `LIBGL_ALWAYS_SOFTWARE=1` for Gazebo rendering compatibility.
 
@@ -201,11 +201,14 @@ Current smoke-test reward:
 reward = -end_effector_to_cube_distance - 0.01 * velocity_norm
 ```
 
-Current target cube position:
+Current target cube position source:
 
 ```text
-[x, y, z] = [0.65, 0.0, 0.90]
+Gazebo /world/pick_place_world/pose/info
+bridged to ROS as tf2_msgs/msg/TFMessage
 ```
+
+Implementation note: the current bridge conversion does not preserve entity names in `child_frame_id`, so `arm_observation_publisher` reads `target_cube` from a configurable pose index. The default `target_cube_pose_index` is `2`, matching the current `pick_place_world.sdf` entity order. If the world entity order changes, update this parameter or replace it with a named Gazebo transport parser.
 
 ## Run Python RL Smoke Test
 
@@ -285,4 +288,4 @@ robot-sim-project/
 - The arm model is intentionally simple and has only 3 DOF plus a simple gripper.
 - The reward is currently based on approximate end-effector-to-cube distance, not true cube grasp success.
 - The PPO result is a smoke test, not a trained manipulation policy.
-- Future work should replace the fixed cube-position assumption with live Gazebo pose feedback and add grasp/lift success logic.
+- Future work should replace the pose-index bridge assumption with named entity parsing and add grasp/lift success logic.
