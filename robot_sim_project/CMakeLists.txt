@@ -11,7 +11,6 @@ find_package(geometry_msgs REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(std_srvs REQUIRED)
-find_package(tf2_msgs REQUIRED)
 
 add_executable(cmd_vel_publisher src/cmd_vel_publisher.cpp)
 target_link_libraries(cmd_vel_publisher PRIVATE rclcpp::rclcpp ${geometry_msgs_TARGETS})
@@ -26,7 +25,7 @@ add_executable(arm_task_controller src/arm_task_controller.cpp)
 target_link_libraries(arm_task_controller PRIVATE rclcpp::rclcpp ${std_msgs_TARGETS} ${std_srvs_TARGETS})
 
 add_executable(arm_observation_publisher src/arm_observation_publisher.cpp)
-target_link_libraries(arm_observation_publisher PRIVATE rclcpp::rclcpp ${sensor_msgs_TARGETS} ${std_msgs_TARGETS} ${tf2_msgs_TARGETS})
+target_link_libraries(arm_observation_publisher PRIVATE rclcpp::rclcpp ${sensor_msgs_TARGETS} ${std_msgs_TARGETS})
 
 add_executable(arm_task_evaluator src/arm_task_evaluator.cpp)
 target_link_libraries(arm_task_evaluator PRIVATE rclcpp::rclcpp ${std_msgs_TARGETS} ${std_srvs_TARGETS})
@@ -38,6 +37,11 @@ install(TARGETS
   arm_task_controller
   arm_observation_publisher
   arm_task_evaluator
+  DESTINATION lib/${PROJECT_NAME}
+)
+
+install(PROGRAMS
+  scripts/gazebo_named_pose_publisher.py
   DESTINATION lib/${PROJECT_NAME}
 )
 

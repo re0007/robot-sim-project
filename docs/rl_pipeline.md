@@ -56,7 +56,7 @@ Output:
 
 Role:
 
-Publishes a fixed-order 20D observation vector containing joint positions, joint velocities, approximate end-effector position, live target cube position from Gazebo, end-effector-to-cube vector, and end-effector-to-cube distance.
+Publishes a fixed-order 20D observation vector containing joint positions, joint velocities, approximate end-effector position, named live target cube position from Gazebo, end-effector-to-cube vector, and end-effector-to-cube distance.
 
 ### `arm_task_evaluator`
 
@@ -167,7 +167,7 @@ rl_training/ppo_smoke_eval_output.txt
 - ROS 2 C++ nodes can expose an RL-style task interface.
 - The observation now includes a task-space signal, not only joint states.
 - Reward can use approximate end-effector-to-cube distance.
-- The target cube position is bridged from Gazebo's live world pose topic.
+- The target cube position is parsed from Gazebo's live world pose topic by entity name.
 - Python can call ROS services/topics and provide Gymnasium-style `reset()` / `step(action)`.
 - Stable-Baselines3 PPO can run against the environment.
 - A model can be saved and loaded for evaluation.
@@ -175,14 +175,14 @@ rl_training/ppo_smoke_eval_output.txt
 ## What It Does Not Prove Yet
 
 - It does not prove successful object grasping.
-- The current Gazebo pose bridge does not preserve entity names, so the target cube is selected by pose index for now.
+- The current named-pose bridge uses a Python text parser around `gz topic -e` because Gazebo Transport C++ development headers are not installed in the VM.
 - The end-effector position is approximate forward kinematics, not a full TF-based or Gazebo-derived pose.
 - It does not solve full embodied manipulation.
 - It is not sim-to-real ready.
 
 ## Next Technical Improvements
 
-- Replace pose-index cube selection with named Gazebo entity parsing.
+- Replace the Python named-pose parser with a native Gazebo Transport subscriber.
 - Replace simplified end-effector estimation with TF or a more complete forward-kinematics model.
 - Add gripper contact, cube lift, and success/failure conditions.
 - Improve robot home pose and joint limits for more natural task behavior.

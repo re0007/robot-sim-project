@@ -32,12 +32,9 @@ def generate_launch_description():
         additional_env={"LIBGL_ALWAYS_SOFTWARE": "1"},
     )
 
-    pose_bridge = Node(
-        package="ros_gz_bridge",
-        executable="parameter_bridge",
-        arguments=[
-            "/world/pick_place_world/pose/info@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V",
-        ],
+    named_pose_publisher = Node(
+        package="robot_sim_project",
+        executable="gazebo_named_pose_publisher.py",
         output="screen",
     )
 
@@ -118,7 +115,7 @@ def generate_launch_description():
         [
             robot_state_publisher,
             gazebo,
-            pose_bridge,
+            named_pose_publisher,
             spawn_entity,
             start_joint_state_broadcaster,
             start_arm_position_controller,
