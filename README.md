@@ -27,6 +27,7 @@ This demo shows the robot arm running in the Gazebo table-and-cube task scene wh
 - Added a low-dimensional observation publisher for future reinforcement learning environments.
 - Added a task evaluator that publishes reward, done, success, and evaluation metrics.
 - Added a Python RL environment wrapper with `reset()` and `step(action)` for random-policy smoke tests.
+- Added a short PPO smoke-test training pipeline using Stable-Baselines3 and CPU PyTorch.
 - Implemented C++ demo nodes to publish arm and gripper position commands.
 - Verified robot visualization in RViz and motion control in Gazebo.
 - Documented the full build, launch, and demo workflow for reproducibility.
@@ -51,6 +52,7 @@ This demo shows the robot arm running in the Gazebo table-and-cube task scene wh
 - Low-dimensional `/arm_task/observation` topic
 - Reward and done topics for RL-style episode evaluation
 - Python RL environment wrapper in `rl_training/`
+- PPO smoke-test training and evaluation scripts
 - 3-DOF robot arm model
 - Simple gripper model
 - URDF/Xacro robot description
@@ -320,6 +322,46 @@ Current dependency status:
 
 - `rclpy`: available
 - `numpy`: available
-- `gymnasium`: optional, not installed in the current VM
-- `stable-baselines3`: not installed yet
-- `torch`: not installed yet
+- `gymnasium`: installed in `~/robot_ws/rl_venv`
+- `stable-baselines3`: installed in `~/robot_ws/rl_venv`
+- `torch`: installed as CPU-only PyTorch in `~/robot_ws/rl_venv`
+
+## Run PPO Smoke Test
+
+The PPO smoke-test scripts are:
+
+```text
+rl_training/train_ppo.py
+rl_training/evaluate_policy.py
+```
+
+Activate the RL virtual environment:
+
+```bash
+source ~/robot_ws/rl_venv/bin/activate
+```
+
+Train a very short PPO smoke-test policy:
+
+```bash
+cd ~/robot_ws/src/robot-sim-project
+source /opt/ros/lyrical/setup.bash
+source ~/robot_ws/install/setup.bash
+python rl_training/train_ppo.py --total-timesteps 32
+```
+
+Evaluate the saved policy:
+
+```bash
+python rl_training/evaluate_policy.py --model-path rl_training/models/ppo_arm_task_smoke.zip --steps 5
+```
+
+Generated smoke-test artifacts:
+
+```text
+rl_training/models/ppo_arm_task_smoke.zip
+rl_training/ppo_smoke_train_output.txt
+rl_training/ppo_smoke_eval_output.txt
+```
+
+This is a pipeline validation run, not a converged manipulation policy.

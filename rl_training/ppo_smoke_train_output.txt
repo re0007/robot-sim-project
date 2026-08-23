@@ -1,0 +1,67 @@
+Using cpu device
+Wrapping the env in a DummyVecEnv.
+--------------------------
+| time/              |   |
+|    fps             | 4 |
+|    iterations      | 1 |
+|    time_elapsed    | 1 |
+|    total_timesteps | 8 |
+--------------------------
+------------------------------------------
+| time/                   |              |
+|    fps                  | 4            |
+|    iterations           | 2            |
+|    time_elapsed         | 3            |
+|    total_timesteps      | 16           |
+| train/                  |              |
+|    approx_kl            | 7.376075e-07 |
+|    clip_fraction        | 0            |
+|    clip_range           | 0.2          |
+|    entropy_loss         | -5.68        |
+|    explained_variance   | 0.0145       |
+|    learning_rate        | 0.0003       |
+|    loss                 | 1.65         |
+|    n_updates            | 1            |
+|    policy_gradient_loss | -5.89e-05    |
+|    std                  | 1            |
+|    value_loss           | 3.52         |
+------------------------------------------
+-------------------------------------------
+| time/                   |               |
+|    fps                  | 4             |
+|    iterations           | 3             |
+|    time_elapsed         | 5             |
+|    total_timesteps      | 24            |
+| train/                  |               |
+|    approx_kl            | 1.1026859e-06 |
+|    clip_fraction        | 0             |
+|    clip_range           | 0.2           |
+|    entropy_loss         | -5.68         |
+|    explained_variance   | 0.042         |
+|    learning_rate        | 0.0003        |
+|    loss                 | 2.85          |
+|    n_updates            | 2             |
+|    policy_gradient_loss | -4.23e-05     |
+|    std                  | 1             |
+|    value_loss           | 4.44          |
+-------------------------------------------
+------------------------------------------
+| time/                   |              |
+|    fps                  | 4            |
+|    iterations           | 4            |
+|    time_elapsed         | 7            |
+|    total_timesteps      | 32           |
+| train/                  |              |
+|    approx_kl            | 5.066395e-07 |
+|    clip_fraction        | 0            |
+|    clip_range           | 0.2          |
+|    entropy_loss         | -5.68        |
+|    explained_variance   | -0.0361      |
+|    learning_rate        | 0.0003       |
+|    loss                 | 0.811        |
+|    n_updates            | 3            |
+|    policy_gradient_loss | 0.000148     |
+|    std                  | 1            |
+|    value_loss           | 3.24         |
+------------------------------------------
+saved_model=rl_training/models/ppo_arm_task_smoke.zip

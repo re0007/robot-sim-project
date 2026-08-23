@@ -1,10 +1,15 @@
 # RL Training
 
-This folder contains the first Python-side reinforcement learning wrapper for the ROS 2 / Gazebo robot arm task.
+This folder contains the Python-side reinforcement learning wrapper for the ROS 2 / Gazebo robot arm task.
 
 ## Current Scope
 
-The current stage is a smoke-test environment, not a full PPO training setup yet.
+The current stage includes:
+
+- a Gymnasium-compatible environment wrapper
+- a random-policy smoke test
+- a short PPO smoke-test trainer
+- a saved smoke-test PPO model
 
 It connects to the ROS 2 task interfaces:
 
@@ -53,14 +58,50 @@ Expected result:
 
 ## Dependency Notes
 
-The wrapper supports Gymnasium when installed, but the smoke test can run without Gymnasium.
+The VM uses an isolated virtual environment:
+
+```bash
+python3 -m venv --system-site-packages ~/robot_ws/rl_venv
+source ~/robot_ws/rl_venv/bin/activate
+pip install gymnasium
+pip install torch --index-url https://download.pytorch.org/whl/cpu
+pip install stable-baselines3
+```
 
 Current VM check:
 
 - `rclpy`: available
 - `numpy`: available
-- `gymnasium`: not installed yet
-- `stable-baselines3`: not installed yet
-- `torch`: not installed yet
+- `gymnasium`: 1.3.0
+- `stable-baselines3`: 2.9.0
+- `torch`: 2.13.0+cpu
 
-The next stage can install Gymnasium / Stable-Baselines3 and add PPO training after the ROS environment wrapper is stable.
+CPU-only PyTorch is used to avoid downloading large CUDA packages inside VMware.
+
+## PPO Smoke Test
+
+Train a tiny PPO model:
+
+```bash
+cd ~/robot_ws/src/robot-sim-project
+source /opt/ros/lyrical/setup.bash
+source ~/robot_ws/install/setup.bash
+source ~/robot_ws/rl_venv/bin/activate
+python rl_training/train_ppo.py --total-timesteps 32
+```
+
+Evaluate the saved model:
+
+```bash
+python rl_training/evaluate_policy.py --model-path rl_training/models/ppo_arm_task_smoke.zip --steps 5
+```
+
+Generated artifacts:
+
+```text
+rl_training/models/ppo_arm_task_smoke.zip
+rl_training/ppo_smoke_train_output.txt
+rl_training/ppo_smoke_eval_output.txt
+```
+
+This is a pipeline validation run, not a converged policy.
