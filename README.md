@@ -10,7 +10,9 @@ This project started as a ROS 2 C++ robot-arm simulation and has been extended i
 
 ### Assisted Lift-Hold Demo
 
-<video src="docs/images/stage19_lift_hold_demo.webm" controls width="720"></video>
+![Assisted lift-hold demo](docs/images/stage19_lift_hold_demo.gif)
+
+[Open the WebM recording](docs/images/stage19_lift_hold_demo.webm)
 
 This demo shows the robot arm starting from the task reset pose, closing the gripper around the table-top cube, lifting the cube, and holding it in the air. The lift-and-hold segment uses the documented assisted Gazebo pose update path while contact-aware grasp constraints are still future work.
 
