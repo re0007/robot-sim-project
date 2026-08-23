@@ -66,6 +66,7 @@ Expected result:
 
 - The script resets the episode through the same environment wrapper.
 - The default `lift_hold` profile holds the reset pre-grasp alignment, closes the gripper, then uses assisted Gazebo pose updates to lift and hold the cube for visual recording.
+- The demo keeps the cube attached for a final hold segment and pauses Gazebo at the end so the video does not show the cube dropping after the script exits.
 - The reset pose opens the gripper to the full `0.04` command, so the close phase is visually distinct from the approach phase.
 - The default per-action wait is `0.5` seconds so the motion is easier to see in a screen recording.
 - Each printed step includes action, reward, end-effector height, cube height, task distance, gripper opening / closed ratio, success, and done.

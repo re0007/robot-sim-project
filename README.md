@@ -263,7 +263,7 @@ source ~/robot_ws/install/setup.bash
 python3 rl_training/scripted_grasp_demo.py
 ```
 
-The default `lift_hold` profile is intended for the next screen recording. Its lift-and-hold segment uses `gz service /world/pick_place_world/set_pose` to keep the cube visually attached after the gripper reaches the grasp-like success condition. This is an explicit demo aid until the project adds contact-aware grasp constraints or sensors.
+The default `lift_hold` profile is intended for the next screen recording. Its lift-and-hold segment uses `gz service /world/pick_place_world/set_pose` to keep the cube visually attached after the gripper reaches the grasp-like success condition. It also keeps the cube attached during a final hold segment and pauses Gazebo at the end so the recording freezes on the held cube. This is an explicit demo aid until the project adds contact-aware grasp constraints or sensors.
 
 The default per-action wait is `0.5` seconds so the motion is easier to see in a recording.
 
@@ -347,6 +347,7 @@ robot-sim-project/
 - The arm model is intentionally simple and has only 3 DOF plus a simple gripper.
 - The reward now includes distance, proximity, gripper-closing, lift, and velocity terms. The success flag requires either lift or a grasp-like condition: close enough to the cube with a mostly closed gripper.
 - The scripted lift-and-hold recording demo uses Gazebo pose updates to keep the cube attached after grasp success; it is a visual engineering demo, not a contact-physics proof.
+- The recording demo pauses Gazebo at the final held pose; the next script run unpauses the world automatically.
 - Episode reset restores the arm command and target cube pose, but does not yet randomize cube placement or reset every physical velocity term explicitly.
 - The controller joint command limits were widened within the URDF joint limits to support the task-oriented home pose; this is still a simple position-command interface, not a full motion planner.
 - The PPO result is a smoke test, not a trained manipulation policy.

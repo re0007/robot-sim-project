@@ -150,6 +150,33 @@ def set_cube_pose(
     return result.returncode == 0 and "data: true" in output
 
 
+def set_world_paused(world_name: str, paused: bool, timeout_ms: int) -> bool:
+    """Pause or unpause the Gazebo world through `gz service`."""
+
+    result = subprocess.run(
+        [
+            "gz",
+            "service",
+            "-s",
+            f"/world/{world_name}/control",
+            "--reqtype",
+            "gz.msgs.WorldControl",
+            "--reptype",
+            "gz.msgs.Boolean",
+            "--timeout",
+            str(timeout_ms),
+            "--req",
+            f"pause: {'true' if paused else 'false'}",
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=max(1.0, timeout_ms / 1000.0 + 1.0),
+    )
+    output = (result.stdout or "") + (result.stderr or "")
+    return result.returncode == 0 and "data: true" in output
+
+
 def update_assisted_cube_pose(
     env: ArmGazeboEnv,
     observation: np.ndarray,
@@ -214,6 +241,39 @@ def assisted_step(
     reward = env._wait_for_reward()
     done = env._wait_for_done()
     return observation, reward, bool(done), False, env._make_info()
+
+
+def assisted_final_hold(
+    env: ArmGazeboEnv,
+    attach_offset: np.ndarray,
+    world_name: str,
+    cube_name: str,
+    timeout_ms: int,
+    hold_time: float,
+    pulse_dt: float,
+    z_bias: float,
+) -> Tuple[np.ndarray, float, bool, dict]:
+    """Keep the cube attached for a final recording hold segment."""
+
+    env._data.reward = None
+    env._data.done = None
+    env._data.evaluation = None
+    deadline = time.monotonic() + max(0.0, hold_time)
+    last_observation = env._wait_for_observation()
+    while time.monotonic() < deadline:
+        rclpy.spin_once(env.node, timeout_sec=0.03)
+        if env._data.observation is not None:
+            last_observation = env._data.observation.copy()
+        target_position = last_observation[10:13].astype(np.float64) + attach_offset
+        target_position[2] += z_bias
+        set_cube_pose(world_name, cube_name, target_position, timeout_ms)
+        time.sleep(max(0.0, pulse_dt))
+
+    env._spin_for(0.2)
+    observation = env._wait_for_observation()
+    reward = env._wait_for_reward()
+    done = env._wait_for_done()
+    return observation, reward, bool(done), env._make_info()
 
 
 def format_metric(value: object) -> str:
@@ -295,7 +355,21 @@ def main() -> None:
         default=0.06,
         help="Vertical offset added during assisted lift to keep the cube inside the gripper.",
     )
+    parser.add_argument(
+        "--final-hold-time",
+        type=float,
+        default=4.0,
+        help="Seconds to keep the lifted cube attached at the end of lift_hold.",
+    )
+    parser.add_argument(
+        "--pause-at-end",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Pause Gazebo at the end of lift_hold so the recording freezes on the held cube.",
+    )
     args = parser.parse_args()
+
+    set_world_paused(args.world_name, False, args.gz_timeout_ms)
 
     env = ArmGazeboEnv(require_cube_reset=True, settle_time=args.settle_time)
     try:
@@ -353,6 +427,30 @@ def main() -> None:
             print_step(label, action, observation, reward, terminated, truncated, info)
             if args.stop_on_done and (terminated or truncated):
                 break
+
+        if assisted_lift and attach_offset is not None and args.final_hold_time > 0.0:
+            observation, reward, done, info = assisted_final_hold(
+                env,
+                attach_offset,
+                args.world_name,
+                args.cube_name,
+                args.gz_timeout_ms,
+                args.final_hold_time,
+                args.assist_pulse_dt,
+                args.assist_z_bias,
+            )
+            print_step(
+                "final_hold",
+                [0.0, 0.0, 0.0, 0.0],
+                observation,
+                reward,
+                bool(done),
+                False,
+                info,
+            )
+            if args.pause_at_end:
+                paused = set_world_paused(args.world_name, True, args.gz_timeout_ms)
+                print(f"world_paused={paused}")
     finally:
         env.close()
         rclpy.shutdown()

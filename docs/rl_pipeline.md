@@ -194,7 +194,7 @@ reset pre-grasp pose -> hold alignment -> close gripper actions -> assisted cube
 
 The close-only grasp demo is available with `--profile pinch`, and the older wider approach arc is still available with `--profile wide`. The script prints per-step action, reward, end-effector height, cube height, task distance, gripper opening / closed ratio, success, and done. This is intended as a repeatable visual sanity check before recording a stronger demo video; it is not a trained policy.
 
-For `lift_hold`, once the evaluator reports a grasp-like success condition, the script records the cube-to-end-effector offset and repeatedly calls Gazebo's `set_pose` service while the arm lifts and holds. This is an explicit assisted-attachment demo path until contact sensors or a real fixed grasp constraint are implemented.
+For `lift_hold`, once the evaluator reports a grasp-like success condition, the script records the cube-to-end-effector offset and repeatedly calls Gazebo's `set_pose` service while the arm lifts and holds. It continues the assisted attachment during a final hold segment, then pauses Gazebo so screen recordings end on the held-cube pose. This is an explicit assisted-attachment demo path until contact sensors or a real fixed grasp constraint are implemented.
 
 The script defaults to `--settle-time 0.5` so the motion is slower and easier to see in screen recordings.
 
@@ -252,6 +252,7 @@ rl_training/ppo_smoke_eval_output.txt
 
 - It does not yet use true contact sensors, so grasp success is still an engineered proximity-plus-closure signal.
 - The lift-and-hold demo uses assisted Gazebo pose updates rather than contact physics.
+- The lift-and-hold demo pauses Gazebo at the final frame; the next run unpauses it automatically.
 - The current named-pose bridge uses a Python text parser around `gz topic -e` because Gazebo Transport C++ development headers are not installed in the VM.
 - The end-effector position is approximate forward kinematics, not a full TF-based or Gazebo-derived pose.
 - It does not solve full embodied manipulation.
