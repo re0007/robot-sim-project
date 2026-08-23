@@ -1,0 +1,179 @@
+# RL Pipeline Notes
+
+This document summarizes the current reinforcement-learning pipeline for the ROS 2 / Gazebo robot arm project.
+
+## Goal
+
+Build a minimal but end-to-end RL workflow:
+
+```text
+Python policy -> ROS action -> Gazebo control -> observation -> reward/done -> Python step()
+```
+
+The current goal is not to train a strong grasping policy yet. The goal is to prove that the engineering interfaces are connected and reproducible.
+
+## ROS 2 Nodes
+
+### `arm_task_controller`
+
+Input:
+
+```text
+/arm_task/action
+```
+
+Output:
+
+```text
+/arm_position_controller/commands
+/gripper_position_controller/commands
+/arm_task/commanded_state
+```
+
+Service:
+
+```text
+/arm_task/reset
+```
+
+Role:
+
+Converts a 4D normalized action into bounded joint and gripper commands.
+
+### `arm_observation_publisher`
+
+Input:
+
+```text
+/joint_states
+```
+
+Output:
+
+```text
+/arm_task/observation
+```
+
+Role:
+
+Publishes a fixed-order 10D observation vector containing joint positions and velocities.
+
+### `arm_task_evaluator`
+
+Input:
+
+```text
+/arm_task/observation
+/arm_task/action
+```
+
+Output:
+
+```text
+/arm_task/reward
+/arm_task/done
+/arm_task/success
+/arm_task/evaluation
+```
+
+Service:
+
+```text
+/arm_task/evaluator_reset
+```
+
+Role:
+
+Computes a first reward/done signal using distance to a target joint pose. It counts episode steps from received actions, not from high-frequency observations.
+
+## Python Environment
+
+File:
+
+```text
+rl_training/arm_gazebo_env.py
+```
+
+Core methods:
+
+```text
+reset()
+step(action)
+close()
+```
+
+`reset()` calls:
+
+```text
+/arm_task/reset
+/arm_task/evaluator_reset
+```
+
+`step(action)` publishes:
+
+```text
+/arm_task/action
+```
+
+Then reads:
+
+```text
+/arm_task/observation
+/arm_task/reward
+/arm_task/done
+/arm_task/evaluation
+```
+
+## PPO Smoke Test
+
+Files:
+
+```text
+rl_training/train_ppo.py
+rl_training/evaluate_policy.py
+```
+
+Current dependency versions:
+
+```text
+gymnasium 1.3.0
+stable-baselines3 2.9.0
+torch 2.13.0+cpu
+```
+
+Current validated run:
+
+```text
+total_timesteps = 32
+device = cpu
+```
+
+Saved artifacts:
+
+```text
+rl_training/models/ppo_arm_task_smoke.zip
+rl_training/ppo_smoke_train_output.txt
+rl_training/ppo_smoke_eval_output.txt
+```
+
+## What This Proves
+
+- ROS 2 C++ nodes can expose an RL-style task interface.
+- Python can call ROS services/topics and provide Gymnasium-style `reset()` / `step(action)`.
+- Stable-Baselines3 PPO can run against the environment.
+- A model can be saved and loaded for evaluation.
+
+## What It Does Not Prove Yet
+
+- It does not prove successful object grasping.
+- It does not use vision or cube pose in the reward.
+- It does not solve full embodied manipulation.
+- It is not sim-to-real ready.
+
+## Next Technical Improvements
+
+- Add `target_cube` pose observation.
+- Add end-effector pose calculation.
+- Replace target-pose reward with end-effector-to-cube distance reward.
+- Improve robot home pose and joint limits for more natural task behavior.
+- Add video demonstration after the visual task behavior looks more natural.

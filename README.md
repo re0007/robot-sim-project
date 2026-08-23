@@ -1,221 +1,166 @@
 # robot-sim-project
 
-ROS 2 C++ robot simulation project built on Ubuntu 26.04 and ROS 2 Lyrical.
+ROS 2 C++ robotic arm simulation project with Gazebo, ros2_control, and a minimal reinforcement-learning pipeline.
 
-This project demonstrates a basic robot simulation workflow, including a C++ ROS 2 node, RViz robot arm visualization, automatic joint motion, and Gazebo simulation.
+This project started as a ROS 2 C++ robot-arm simulation and has been extended into a small embodied-AI / RL engineering prototype. It includes a 3-DOF arm with a simple gripper, a Gazebo table-and-cube task scene, ROS 2 task interfaces for action / reset / observation / reward / done, a Python Gymnasium-style environment wrapper, and a Stable-Baselines3 PPO smoke test.
 
+> Current RL status: the PPO run is a pipeline validation smoke test, not a converged grasping policy.
 
-## Video Demo
+## Demos
+
+### Gazebo Arm And Gripper Demo
 
 ![Gazebo arm and gripper demo](docs/images/gazebo_arm_gripper_demo.gif)
 
-## Stage 2 Task Control Demo
+### Stage 2 Task Control Demo
 
 ![RL-oriented task controller demo](docs/images/stage2_arm_task_controller_demo.gif)
 
-This demo shows the robot arm running in the Gazebo table-and-cube task scene while receiving normalized action commands through the `/arm_task/action` interface.
-
-- [Resume project description](docs/resume_project.md)
+This demo shows the robot arm running in the Gazebo table-and-cube task scene while receiving normalized action commands through `/arm_task/action`.
 
 ## Project Highlights
 
-- Built a ROS 2 C++ robot simulation project from scratch on Ubuntu 26.04.
-- Created a 3-DOF robotic arm model with a simple gripper using URDF/Xacro.
-- Integrated the robot model with Gazebo Sim using ros2_control and gz_ros2_control.
-- Added a Gazebo task scene with a table and target cube as the base for future manipulation and reinforcement learning work.
-- Added an RL-oriented task control interface with action, commanded-state, and reset APIs.
-- Added a low-dimensional observation publisher for future reinforcement learning environments.
-- Added a task evaluator that publishes reward, done, success, and evaluation metrics.
-- Added a Python RL environment wrapper with `reset()` and `step(action)` for random-policy smoke tests.
-- Added a short PPO smoke-test training pipeline using Stable-Baselines3 and CPU PyTorch.
-- Implemented C++ demo nodes to publish arm and gripper position commands.
-- Verified robot visualization in RViz and motion control in Gazebo.
-- Documented the full build, launch, and demo workflow for reproducibility.
+- Built a ROS 2 C++ robot arm simulation project from scratch on Ubuntu 26.04 and ROS 2 Lyrical.
+- Modeled a 3-DOF robotic arm and simple gripper using URDF/Xacro, including visual, collision, inertial, and ros2_control configuration.
+- Integrated Gazebo Sim, gz_ros2_control, joint state broadcaster, arm position controller, and gripper position controller.
+- Added a Gazebo task scene with `task_table` and `target_cube` as the base for manipulation/RL experiments.
+- Implemented ROS 2 task interfaces for action, reset, observation, reward, done, success, and evaluation metrics.
+- Wrapped the ROS task interfaces in a Python Gymnasium-style environment with `reset()` and `step(action)`.
+- Ran a Stable-Baselines3 PPO smoke test using CPU PyTorch and saved the model/output artifacts.
+- Documented build, launch, debugging, RL pipeline, and resume-facing project descriptions.
 
-## Learning Outcomes
+## System Architecture
 
-- ROS 2 package structure and CMake configuration
-- C++ node development with rclcpp
-- URDF/Xacro robot modeling
-- ros2_control controller configuration
-- Gazebo simulation launch workflow
-- Git and GitHub project documentation
+```mermaid
+flowchart LR
+  A[Python RL Script] -->|4D action| B[/arm_task/action/]
+  B --> C[arm_task_controller]
+  C -->|joint commands| D[ros2_control controllers]
+  D --> E[Gazebo robot arm]
+  E -->|joint states| F[/joint_states/]
+  F --> G[arm_observation_publisher]
+  G -->|10D observation| H[/arm_task/observation/]
+  H --> I[arm_task_evaluator]
+  B --> I
+  I --> J[/arm_task/reward/]
+  I --> K[/arm_task/done/]
+  I --> L[/arm_task/evaluation/]
+  H --> A
+  J --> A
+  K --> A
+```
 
-## Features
+More detail:
 
-- ROS 2 C++ `/cmd_vel` publisher node
-- C++ automatic joint state demo node
-- RViz robot arm visualization
-- Gazebo robot arm simulation
-- Gazebo table-and-cube task scene
-- RL-oriented task action topic and reset service
-- Low-dimensional `/arm_task/observation` topic
-- Reward and done topics for RL-style episode evaluation
-- Python RL environment wrapper in `rl_training/`
-- PPO smoke-test training and evaluation scripts
-- 3-DOF robot arm model
-- Simple gripper model
-- URDF/Xacro robot description
-- Visual, collision, and inertial properties
-- Joint control using `joint_state_publisher_gui`
-- Gazebo gripper position controller
-- Automatic arm and gripper motion demo using C++
+- [RL pipeline notes](docs/rl_pipeline.md)
+- [Resume project description](docs/resume_project.md)
+- [Interview guide](docs/interview_guide.md)
+- [RL training notes](rl_training/README.md)
 
 ## Environment
 
 - Ubuntu 26.04
 - ROS 2 Lyrical
-- C++
-- CMake
-- colcon
+- C++ / rclcpp
+- Python / rclpy
+- CMake / colcon
 - RViz
 - Gazebo Sim
+- ros2_control / gz_ros2_control
+- Gymnasium
+- Stable-Baselines3
+- PyTorch CPU
 
 ## Build
 
 ```bash
 cd ~/robot_ws
+source /opt/ros/lyrical/setup.bash
 colcon build --packages-select robot_sim_project
 source install/setup.bash
+```
 
-Run Cmd Vel Publisher
-ros2 run robot_sim_project cmd_vel_publisher
+## Run Gazebo Task Scene
 
-Run Robot Arm Visualization
-cd ~/robot_ws
-source install/setup.bash
-ros2 launch robot_sim_project display.launch.py
-
-In RViz, use the joint sliders from joint_state_publisher_gui to move the robot arm.
-Recommended RViz settings:
-Fixed Frame: base_link
-RobotModel Description Source: File
-Description File:
-/home/qifu/robot_ws/install/robot_sim_project/share/robot_sim_project/urdf/robot_arm.urdf.xacro
-
-Run Automatic Joint Demo
-Terminal 1:
-cd ~/robot_ws
-source install/setup.bash
-ros2 run robot_sim_project joint_demo_publisher
-
-Terminal 2:
-cd ~/robot_ws
-source install/setup.bash
-ros2 launch robot_sim_project view_only.launch.py
-## The robot arm will move automatically in RViz using published /joint_states.
-
-Run Gazebo Simulation
-cd ~/robot_ws
-source install/setup.bash
-ros2 launch robot_sim_project gazebo.launch.py
-## This launch file starts a pick_place_world scene with ground plane, task_table,
-## target_cube, and robot_arm entities.
-In VMware, Gazebo may need software rendering. This project sets:
-LIBGL_ALWAYS_SOFTWARE=1
-## inside the Gazebo launch file to improve compatibility with VMware graphics.
-Project Structure
-robot-sim-project/
-├── README.md
-└── robot_sim_project/
-    ├── CMakeLists.txt
-    ├── package.xml
-    ├── launch/
-    │   ├── display.launch.py
-    │   ├── gazebo.launch.py
-    │   └── view_only.launch.py
-    ├── src/
-    │   ├── cmd_vel_publisher.cpp
-    │   └── joint_demo_publisher.cpp
-    ├── worlds/
-    │   └── pick_place_world.sdf
-    └── urdf/
-        └── robot_arm.urdf.xacro
-
-Current Progress
-Created ROS 2 workspace
-Created ROS 2 C++ package
-Created /cmd_vel publisher node
-Created robot arm URDF/Xacro model
-Added third joint
-Added simple gripper
-Added visual, collision, and inertial properties
-Verified robot model in RViz
-Verified robot arm spawn in Gazebo
-Added Gazebo table and target cube task scene
-Added automatic joint motion demo
-
-Next Goals
-Add Gazebo joint control
-Add ros2_control configuration
-Add trajectory or position controller
-Improve robot arm model appearance
-Add project screenshots or demo GIF
-
-## Run Gazebo Automatic Arm Demo
-
-Terminal 1:
+Start Gazebo in the Ubuntu VMware desktop terminal:
 
 ```bash
 cd ~/robot_ws
-source install/setup.bash
-ros2 launch robot_sim_project gazebo.launch.py
-
-Terminal 2:
-
-cd ~/robot_ws
-source install/setup.bash
-ros2 run robot_sim_project gazebo_arm_demo
-
-## The C++ node publishes position commands to `/arm_position_controller/commands` and `/gripper_position_controller/commands`, making the robot arm move and the gripper open/close automatically in Gazebo.
-
-## Run RL-Oriented Task Controller
-
-Terminal 1:
-
-```bash
-cd ~/robot_ws
+source /opt/ros/lyrical/setup.bash
 source install/setup.bash
 ros2 launch robot_sim_project gazebo.launch.py
 ```
 
-Terminal 2:
+The launch file starts `pick_place_world.sdf`, which includes `ground_plane`, `task_table`, `target_cube`, and `robot_arm`.
+
+VMware note: the launch file sets `LIBGL_ALWAYS_SOFTWARE=1` for Gazebo rendering compatibility.
+
+## Run ROS Task Nodes
+
+Use separate terminals after Gazebo is running.
+
+Task controller:
 
 ```bash
 cd ~/robot_ws
+source /opt/ros/lyrical/setup.bash
 source install/setup.bash
 ros2 run robot_sim_project arm_task_controller
 ```
 
-The task controller exposes a small action interface for future Gymnasium / reinforcement learning integration:
+Observation publisher:
 
-- `/arm_task/action` (`std_msgs/msg/Float64MultiArray`): 4 normalized action deltas `[shoulder, elbow, wrist, gripper]`
-- `/arm_task/commanded_state` (`std_msgs/msg/Float64MultiArray`): current commanded `[shoulder, elbow, wrist, gripper]`
-- `/arm_task/reset` (`std_srvs/srv/Trigger`): reset the arm and gripper command to the home pose
+```bash
+cd ~/robot_ws
+source /opt/ros/lyrical/setup.bash
+source install/setup.bash
+ros2 run robot_sim_project arm_observation_publisher
+```
 
-Example action command:
+Task evaluator:
+
+```bash
+cd ~/robot_ws
+source /opt/ros/lyrical/setup.bash
+source install/setup.bash
+ros2 run robot_sim_project arm_task_evaluator
+```
+
+## RL Task Interfaces
+
+### Action
+
+```text
+/arm_task/action
+type: std_msgs/msg/Float64MultiArray
+data: [shoulder_delta, elbow_delta, wrist_delta, gripper_delta]
+range: each value is clipped to [-1.0, 1.0]
+```
+
+Example:
 
 ```bash
 ros2 topic pub --once /arm_task/action std_msgs/msg/Float64MultiArray "{data: [1.0, -1.0, 1.0, 1.0]}"
 ```
 
-Example reset command:
+### Reset
+
+```text
+/arm_task/reset
+type: std_srvs/srv/Trigger
+```
 
 ```bash
 ros2 service call /arm_task/reset std_srvs/srv/Trigger "{}"
 ```
 
-## Run Task Observation Publisher
+### Observation
 
-Terminal 3:
-
-```bash
-cd ~/robot_ws
-source install/setup.bash
-ros2 run robot_sim_project arm_observation_publisher
+```text
+/arm_task/observation
+type: std_msgs/msg/Float64MultiArray
+shape: 10
 ```
-
-The observation publisher subscribes to `/joint_states` and publishes a 10-dimensional low-dimensional state vector on `/arm_task/observation`.
 
 Observation order:
 
@@ -234,76 +179,37 @@ Observation order:
 ]
 ```
 
-Example observation command:
-
-```bash
-ros2 topic echo --once /arm_task/observation
-```
-
-## Run Task Evaluator
-
-Terminal 4:
-
-```bash
-cd ~/robot_ws
-source install/setup.bash
-ros2 run robot_sim_project arm_task_evaluator
-```
-
-The evaluator subscribes to `/arm_task/observation` and publishes the first reward / done interface for future reinforcement learning experiments.
+### Reward / Done
 
 Published topics:
 
-- `/arm_task/reward` (`std_msgs/msg/Float64`): scalar reward
-- `/arm_task/done` (`std_msgs/msg/Bool`): episode termination flag
-- `/arm_task/success` (`std_msgs/msg/Bool`): success flag
-- `/arm_task/evaluation` (`std_msgs/msg/Float64MultiArray`): `[reward, pose_distance, velocity_norm, success, done, step_count]`
+- `/arm_task/reward` (`std_msgs/msg/Float64`)
+- `/arm_task/done` (`std_msgs/msg/Bool`)
+- `/arm_task/success` (`std_msgs/msg/Bool`)
+- `/arm_task/evaluation` (`std_msgs/msg/Float64MultiArray`)
 
-Reset service:
+Evaluation vector:
 
-- `/arm_task/evaluator_reset` (`std_srvs/srv/Trigger`): reset evaluator episode step count
+```text
+[reward, pose_distance, velocity_norm, success, done, step_count]
+```
 
-Current reward design:
+Current smoke-test reward:
 
 ```text
 reward = -distance_to_target_pose - 0.01 * velocity_norm
 ```
 
-The current target pose is:
+Current target pose:
 
 ```text
 [shoulder, elbow, wrist, left_finger, right_finger]
 = [0.35, -0.45, 0.25, 0.025, 0.025]
 ```
 
-The evaluator sets `done=true` when either:
+## Run Python RL Smoke Test
 
-- the pose distance is below the success threshold
-- the number of received `/arm_task/action` messages reaches the maximum episode step count
-
-Example commands:
-
-```bash
-ros2 topic echo --once /arm_task/reward
-ros2 topic echo --once /arm_task/done
-ros2 topic echo --once /arm_task/evaluation
-ros2 service call /arm_task/evaluator_reset std_srvs/srv/Trigger "{}"
-```
-
-## Run Python RL Environment Smoke Test
-
-The first Python-side environment wrapper is located in:
-
-```text
-rl_training/arm_gazebo_env.py
-```
-
-It provides:
-
-- `reset()`: calls `/arm_task/reset` and `/arm_task/evaluator_reset`, then returns the latest observation
-- `step(action)`: publishes to `/arm_task/action`, then returns observation, reward, terminated, truncated, and info
-
-Run the random-policy smoke test after Gazebo and the three task nodes are running:
+Random policy:
 
 ```bash
 cd ~/robot_ws/src/robot-sim-project
@@ -318,22 +224,7 @@ Sample output:
 rl_training/random_policy_sample_output.txt
 ```
 
-Current dependency status:
-
-- `rclpy`: available
-- `numpy`: available
-- `gymnasium`: installed in `~/robot_ws/rl_venv`
-- `stable-baselines3`: installed in `~/robot_ws/rl_venv`
-- `torch`: installed as CPU-only PyTorch in `~/robot_ws/rl_venv`
-
 ## Run PPO Smoke Test
-
-The PPO smoke-test scripts are:
-
-```text
-rl_training/train_ppo.py
-rl_training/evaluate_policy.py
-```
 
 Activate the RL virtual environment:
 
@@ -341,7 +232,7 @@ Activate the RL virtual environment:
 source ~/robot_ws/rl_venv/bin/activate
 ```
 
-Train a very short PPO smoke-test policy:
+Train a short PPO smoke-test policy:
 
 ```bash
 cd ~/robot_ws/src/robot-sim-project
@@ -356,7 +247,7 @@ Evaluate the saved policy:
 python rl_training/evaluate_policy.py --model-path rl_training/models/ppo_arm_task_smoke.zip --steps 5
 ```
 
-Generated smoke-test artifacts:
+Generated artifacts:
 
 ```text
 rl_training/models/ppo_arm_task_smoke.zip
@@ -364,4 +255,34 @@ rl_training/ppo_smoke_train_output.txt
 rl_training/ppo_smoke_eval_output.txt
 ```
 
-This is a pipeline validation run, not a converged manipulation policy.
+## Project Structure
+
+```text
+robot-sim-project/
+├── README.md
+├── docs/
+│   ├── images/
+│   ├── interview_guide.md
+│   ├── resume_project.md
+│   └── rl_pipeline.md
+├── rl_training/
+│   ├── arm_gazebo_env.py
+│   ├── evaluate_policy.py
+│   ├── random_policy_test.py
+│   ├── train_ppo.py
+│   └── models/
+└── robot_sim_project/
+    ├── CMakeLists.txt
+    ├── config/
+    ├── launch/
+    ├── src/
+    ├── urdf/
+    └── worlds/
+```
+
+## Current Limitations
+
+- The arm model is intentionally simple and has only 3 DOF plus a simple gripper.
+- The reward is currently based on target joint pose, not true cube grasp success.
+- The PPO result is a smoke test, not a trained manipulation policy.
+- Future work should add cube pose observation, end-effector pose estimation, distance-based reward, and more stable task reset logic.
