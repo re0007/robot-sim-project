@@ -24,6 +24,7 @@ This demo shows the robot arm running in the Gazebo table-and-cube task scene wh
 - Integrated the robot model with Gazebo Sim using ros2_control and gz_ros2_control.
 - Added a Gazebo task scene with a table and target cube as the base for future manipulation and reinforcement learning work.
 - Added an RL-oriented task control interface with action, commanded-state, and reset APIs.
+- Added a low-dimensional observation publisher for future reinforcement learning environments.
 - Implemented C++ demo nodes to publish arm and gripper position commands.
 - Verified robot visualization in RViz and motion control in Gazebo.
 - Documented the full build, launch, and demo workflow for reproducibility.
@@ -45,6 +46,7 @@ This demo shows the robot arm running in the Gazebo table-and-cube task scene wh
 - Gazebo robot arm simulation
 - Gazebo table-and-cube task scene
 - RL-oriented task action topic and reset service
+- Low-dimensional `/arm_task/observation` topic
 - 3-DOF robot arm model
 - Simple gripper model
 - URDF/Xacro robot description
@@ -195,4 +197,39 @@ Example reset command:
 
 ```bash
 ros2 service call /arm_task/reset std_srvs/srv/Trigger "{}"
+```
+
+## Run Task Observation Publisher
+
+Terminal 3:
+
+```bash
+cd ~/robot_ws
+source install/setup.bash
+ros2 run robot_sim_project arm_observation_publisher
+```
+
+The observation publisher subscribes to `/joint_states` and publishes a 10-dimensional low-dimensional state vector on `/arm_task/observation`.
+
+Observation order:
+
+```text
+[
+  shoulder_pos,
+  elbow_pos,
+  wrist_pos,
+  left_finger_pos,
+  right_finger_pos,
+  shoulder_vel,
+  elbow_vel,
+  wrist_vel,
+  left_finger_vel,
+  right_finger_vel
+]
+```
+
+Example observation command:
+
+```bash
+ros2 topic echo --once /arm_task/observation
 ```
