@@ -9,6 +9,8 @@ find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(sensor_msgs REQUIRED)
+find_package(std_msgs REQUIRED)
+find_package(std_srvs REQUIRED)
 
 add_executable(cmd_vel_publisher src/cmd_vel_publisher.cpp)
 target_link_libraries(cmd_vel_publisher PRIVATE rclcpp::rclcpp ${geometry_msgs_TARGETS})
@@ -19,10 +21,14 @@ target_link_libraries(joint_demo_publisher PRIVATE rclcpp::rclcpp ${sensor_msgs_
 add_executable(gazebo_arm_demo src/gazebo_arm_demo.cpp)
 target_link_libraries(gazebo_arm_demo PRIVATE rclcpp::rclcpp ${std_msgs_TARGETS})
 
+add_executable(arm_task_controller src/arm_task_controller.cpp)
+target_link_libraries(arm_task_controller PRIVATE rclcpp::rclcpp ${std_msgs_TARGETS} ${std_srvs_TARGETS})
+
 install(TARGETS
   cmd_vel_publisher
   joint_demo_publisher
   gazebo_arm_demo
+  arm_task_controller
   DESTINATION lib/${PROJECT_NAME}
 )
 
@@ -31,6 +37,7 @@ install(DIRECTORY
   urdf
   rviz
   config
+  worlds
   DESTINATION share/${PROJECT_NAME}
 )
 

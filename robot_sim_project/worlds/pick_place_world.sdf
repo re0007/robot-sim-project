@@ -1,0 +1,200 @@
+<?xml version="1.0"?>
+<sdf version="1.10">
+  <world name="pick_place_world">
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <plugin
+      filename="gz-sim-physics-system"
+      name="gz::sim::systems::Physics">
+    </plugin>
+    <plugin
+      filename="gz-sim-user-commands-system"
+      name="gz::sim::systems::UserCommands">
+    </plugin>
+    <plugin
+      filename="gz-sim-scene-broadcaster-system"
+      name="gz::sim::systems::SceneBroadcaster">
+    </plugin>
+
+    <light name="sun" type="directional">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.5 0.1 -0.9</direction>
+    </light>
+
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>8 8</size>
+            </plane>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>8 8</size>
+            </plane>
+          </geometry>
+          <material>
+            <ambient>0.72 0.72 0.72 1</ambient>
+            <diffuse>0.72 0.72 0.72 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="task_table">
+      <static>true</static>
+      <pose>0.85 0 0 0 0 0</pose>
+      <link name="table_link">
+        <collision name="top_collision">
+          <pose>0 0 0.42 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.8 0.6 0.08</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="top_visual">
+          <pose>0 0 0.42 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.8 0.6 0.08</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.45 0.28 0.16 1</ambient>
+            <diffuse>0.45 0.28 0.16 1</diffuse>
+          </material>
+        </visual>
+
+        <collision name="leg_front_left_collision">
+          <pose>0.32 0.22 0.2 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.06 0.06 0.4</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="leg_front_left_visual">
+          <pose>0.32 0.22 0.2 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.06 0.06 0.4</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.30 0.18 0.10 1</ambient>
+            <diffuse>0.30 0.18 0.10 1</diffuse>
+          </material>
+        </visual>
+
+        <collision name="leg_front_right_collision">
+          <pose>0.32 -0.22 0.2 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.06 0.06 0.4</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="leg_front_right_visual">
+          <pose>0.32 -0.22 0.2 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.06 0.06 0.4</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.30 0.18 0.10 1</ambient>
+            <diffuse>0.30 0.18 0.10 1</diffuse>
+          </material>
+        </visual>
+
+        <collision name="leg_back_left_collision">
+          <pose>-0.32 0.22 0.2 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.06 0.06 0.4</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="leg_back_left_visual">
+          <pose>-0.32 0.22 0.2 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.06 0.06 0.4</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.30 0.18 0.10 1</ambient>
+            <diffuse>0.30 0.18 0.10 1</diffuse>
+          </material>
+        </visual>
+
+        <collision name="leg_back_right_collision">
+          <pose>-0.32 -0.22 0.2 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.06 0.06 0.4</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="leg_back_right_visual">
+          <pose>-0.32 -0.22 0.2 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.06 0.06 0.4</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.30 0.18 0.10 1</ambient>
+            <diffuse>0.30 0.18 0.10 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="target_cube">
+      <static>false</static>
+      <pose>0.65 0 0.50 0 0 0</pose>
+      <link name="cube_link">
+        <inertial>
+          <mass>0.08</mass>
+          <inertia>
+            <ixx>0.000085</ixx>
+            <iyy>0.000085</iyy>
+            <izz>0.000085</izz>
+          </inertia>
+        </inertial>
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.08 0.08 0.08</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.08 0.08 0.08</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.10 0.08 1</ambient>
+            <diffuse>0.95 0.10 0.08 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>

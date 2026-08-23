@@ -13,6 +13,7 @@ import xacro
 def generate_launch_description():
     package_share = get_package_share_directory("robot_sim_project")
     urdf_file = os.path.join(package_share, "urdf", "robot_arm.urdf.xacro")
+    world_file = os.path.join(package_share, "worlds", "pick_place_world.sdf")
 
     robot_description = {
         "robot_description": xacro.process_file(urdf_file).toxml()
@@ -26,7 +27,7 @@ def generate_launch_description():
     )
 
     gazebo = ExecuteProcess(
-        cmd=["gz", "sim", "-r", "empty.sdf"],
+        cmd=["gz", "sim", "-r", world_file],
         output="screen",
         additional_env={"LIBGL_ALWAYS_SOFTWARE": "1"},
     )

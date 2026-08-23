@@ -9,6 +9,12 @@ This project demonstrates a basic robot simulation workflow, including a C++ ROS
 
 ![Gazebo arm and gripper demo](docs/images/gazebo_arm_gripper_demo.gif)
 
+## Stage 2 Task Control Demo
+
+![RL-oriented task controller demo](docs/images/stage2_arm_task_controller_demo.gif)
+
+This demo shows the robot arm running in the Gazebo table-and-cube task scene while receiving normalized action commands through the `/arm_task/action` interface.
+
 - [Resume project description](docs/resume_project.md)
 
 ## Project Highlights
@@ -16,6 +22,8 @@ This project demonstrates a basic robot simulation workflow, including a C++ ROS
 - Built a ROS 2 C++ robot simulation project from scratch on Ubuntu 26.04.
 - Created a 3-DOF robotic arm model with a simple gripper using URDF/Xacro.
 - Integrated the robot model with Gazebo Sim using ros2_control and gz_ros2_control.
+- Added a Gazebo task scene with a table and target cube as the base for future manipulation and reinforcement learning work.
+- Added an RL-oriented task control interface with action, commanded-state, and reset APIs.
 - Implemented C++ demo nodes to publish arm and gripper position commands.
 - Verified robot visualization in RViz and motion control in Gazebo.
 - Documented the full build, launch, and demo workflow for reproducibility.
@@ -35,6 +43,8 @@ This project demonstrates a basic robot simulation workflow, including a C++ ROS
 - C++ automatic joint state demo node
 - RViz robot arm visualization
 - Gazebo robot arm simulation
+- Gazebo table-and-cube task scene
+- RL-oriented task action topic and reset service
 - 3-DOF robot arm model
 - Simple gripper model
 - URDF/Xacro robot description
@@ -91,6 +101,8 @@ Run Gazebo Simulation
 cd ~/robot_ws
 source install/setup.bash
 ros2 launch robot_sim_project gazebo.launch.py
+## This launch file starts a pick_place_world scene with ground plane, task_table,
+## target_cube, and robot_arm entities.
 In VMware, Gazebo may need software rendering. This project sets:
 LIBGL_ALWAYS_SOFTWARE=1
 ## inside the Gazebo launch file to improve compatibility with VMware graphics.
@@ -107,6 +119,8 @@ robot-sim-project/
     ├── src/
     │   ├── cmd_vel_publisher.cpp
     │   └── joint_demo_publisher.cpp
+    ├── worlds/
+    │   └── pick_place_world.sdf
     └── urdf/
         └── robot_arm.urdf.xacro
 
@@ -120,6 +134,7 @@ Added simple gripper
 Added visual, collision, and inertial properties
 Verified robot model in RViz
 Verified robot arm spawn in Gazebo
+Added Gazebo table and target cube task scene
 Added automatic joint motion demo
 
 Next Goals
@@ -145,3 +160,39 @@ source install/setup.bash
 ros2 run robot_sim_project gazebo_arm_demo
 
 ## The C++ node publishes position commands to `/arm_position_controller/commands` and `/gripper_position_controller/commands`, making the robot arm move and the gripper open/close automatically in Gazebo.
+
+## Run RL-Oriented Task Controller
+
+Terminal 1:
+
+```bash
+cd ~/robot_ws
+source install/setup.bash
+ros2 launch robot_sim_project gazebo.launch.py
+```
+
+Terminal 2:
+
+```bash
+cd ~/robot_ws
+source install/setup.bash
+ros2 run robot_sim_project arm_task_controller
+```
+
+The task controller exposes a small action interface for future Gymnasium / reinforcement learning integration:
+
+- `/arm_task/action` (`std_msgs/msg/Float64MultiArray`): 4 normalized action deltas `[shoulder, elbow, wrist, gripper]`
+- `/arm_task/commanded_state` (`std_msgs/msg/Float64MultiArray`): current commanded `[shoulder, elbow, wrist, gripper]`
+- `/arm_task/reset` (`std_srvs/srv/Trigger`): reset the arm and gripper command to the home pose
+
+Example action command:
+
+```bash
+ros2 topic pub --once /arm_task/action std_msgs/msg/Float64MultiArray "{data: [1.0, -1.0, 1.0, 1.0]}"
+```
+
+Example reset command:
+
+```bash
+ros2 service call /arm_task/reset std_srvs/srv/Trigger "{}"
+```
