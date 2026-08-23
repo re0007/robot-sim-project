@@ -25,6 +25,7 @@ This demo shows the robot arm running in the Gazebo table-and-cube task scene wh
 - Added a Gazebo task scene with a table and target cube as the base for future manipulation and reinforcement learning work.
 - Added an RL-oriented task control interface with action, commanded-state, and reset APIs.
 - Added a low-dimensional observation publisher for future reinforcement learning environments.
+- Added a task evaluator that publishes reward, done, success, and evaluation metrics.
 - Implemented C++ demo nodes to publish arm and gripper position commands.
 - Verified robot visualization in RViz and motion control in Gazebo.
 - Documented the full build, launch, and demo workflow for reproducibility.
@@ -47,6 +48,7 @@ This demo shows the robot arm running in the Gazebo table-and-cube task scene wh
 - Gazebo table-and-cube task scene
 - RL-oriented task action topic and reset service
 - Low-dimensional `/arm_task/observation` topic
+- Reward and done topics for RL-style episode evaluation
 - 3-DOF robot arm model
 - Simple gripper model
 - URDF/Xacro robot description
@@ -232,4 +234,54 @@ Example observation command:
 
 ```bash
 ros2 topic echo --once /arm_task/observation
+```
+
+## Run Task Evaluator
+
+Terminal 4:
+
+```bash
+cd ~/robot_ws
+source install/setup.bash
+ros2 run robot_sim_project arm_task_evaluator
+```
+
+The evaluator subscribes to `/arm_task/observation` and publishes the first reward / done interface for future reinforcement learning experiments.
+
+Published topics:
+
+- `/arm_task/reward` (`std_msgs/msg/Float64`): scalar reward
+- `/arm_task/done` (`std_msgs/msg/Bool`): episode termination flag
+- `/arm_task/success` (`std_msgs/msg/Bool`): success flag
+- `/arm_task/evaluation` (`std_msgs/msg/Float64MultiArray`): `[reward, pose_distance, velocity_norm, success, done, step_count]`
+
+Reset service:
+
+- `/arm_task/evaluator_reset` (`std_srvs/srv/Trigger`): reset evaluator episode step count
+
+Current reward design:
+
+```text
+reward = -distance_to_target_pose - 0.01 * velocity_norm
+```
+
+The current target pose is:
+
+```text
+[shoulder, elbow, wrist, left_finger, right_finger]
+= [0.35, -0.45, 0.25, 0.025, 0.025]
+```
+
+The evaluator sets `done=true` when either:
+
+- the pose distance is below the success threshold
+- the number of received `/arm_task/action` messages reaches the maximum episode step count
+
+Example commands:
+
+```bash
+ros2 topic echo --once /arm_task/reward
+ros2 topic echo --once /arm_task/done
+ros2 topic echo --once /arm_task/evaluation
+ros2 service call /arm_task/evaluator_reset std_srvs/srv/Trigger "{}"
 ```

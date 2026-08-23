@@ -27,12 +27,16 @@ target_link_libraries(arm_task_controller PRIVATE rclcpp::rclcpp ${std_msgs_TARG
 add_executable(arm_observation_publisher src/arm_observation_publisher.cpp)
 target_link_libraries(arm_observation_publisher PRIVATE rclcpp::rclcpp ${sensor_msgs_TARGETS} ${std_msgs_TARGETS})
 
+add_executable(arm_task_evaluator src/arm_task_evaluator.cpp)
+target_link_libraries(arm_task_evaluator PRIVATE rclcpp::rclcpp ${std_msgs_TARGETS} ${std_srvs_TARGETS})
+
 install(TARGETS
   cmd_vel_publisher
   joint_demo_publisher
   gazebo_arm_demo
   arm_task_controller
   arm_observation_publisher
+  arm_task_evaluator
   DESTINATION lib/${PROJECT_NAME}
 )
 
