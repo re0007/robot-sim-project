@@ -9,6 +9,7 @@ The current stage includes:
 - a Gymnasium-compatible environment wrapper
 - a random-policy smoke test
 - a deterministic scripted grasp demo
+- a deterministic scripted-demo evaluation report
 - a short PPO smoke-test trainer
 - a saved smoke-test PPO model
 
@@ -88,6 +89,32 @@ Generated artifact:
 ```text
 rl_training/scripted_grasp_demo_output.txt
 ```
+
+## Scripted Demo Evaluation
+
+Run the repeatable scripted-demo regression check with Gazebo already open:
+
+```bash
+cd ~/robot_ws/src/robot-sim-project
+source /opt/ros/lyrical/setup.bash
+source ~/robot_ws/install/setup.bash
+python3 rl_training/evaluate_scripted_demo.py --profiles pinch lift_hold
+```
+
+Expected result:
+
+- `pinch` passes when the gripper closes around the cube area and the end effector reaches within the configured distance threshold.
+- `lift_hold` passes when a grasp-like success signal appears, the assisted attach offset is acquired, and the cube is lifted and still above the table at the final frame.
+- The script writes a Markdown report for humans and a JSON report for future automated checks.
+
+Generated artifacts:
+
+```text
+rl_training/scripted_demo_eval_report.md
+rl_training/scripted_demo_eval_report.json
+```
+
+The `lift_hold` profile still uses assisted Gazebo pose updates for visualization. Treat this as an engineering validation layer before replacing it with contact-aware grasp constraints or sensors.
 
 ## Dependency Notes
 

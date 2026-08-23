@@ -24,6 +24,7 @@ This demo shows the robot arm starting from the task reset pose, closing the gri
 - Added a Gazebo task scene with `task_table` and `target_cube` as the base for manipulation/RL experiments.
 - Implemented ROS 2 task interfaces for action, arm reset, cube reset, observation, reward, done, success, and evaluation metrics.
 - Wrapped the ROS task interfaces in a Python Gymnasium-style environment with `reset()` and `step(action)`.
+- Added a deterministic scripted-demo evaluation report for repeatable pinch and lift-hold checks.
 - Ran a Stable-Baselines3 PPO smoke test using CPU PyTorch and saved the model/output artifacts.
 - Documented build, launch, debugging, RL pipeline, and resume-facing project descriptions.
 
@@ -283,6 +284,26 @@ Sample output:
 rl_training/scripted_grasp_demo_output.txt
 ```
 
+## Run Scripted Demo Evaluation
+
+Run this after Gazebo is already open. It executes the close-only `pinch` profile and the assisted `lift_hold` profile, then writes reproducible Markdown and JSON summaries.
+
+```bash
+cd ~/robot_ws/src/robot-sim-project
+source /opt/ros/lyrical/setup.bash
+source ~/robot_ws/install/setup.bash
+python3 rl_training/evaluate_scripted_demo.py --profiles pinch lift_hold
+```
+
+Generated artifacts:
+
+```text
+rl_training/scripted_demo_eval_report.md
+rl_training/scripted_demo_eval_report.json
+```
+
+The report checks gripper closure, end-effector distance to the cube, lift height, and whether the cube remains lifted at the final `lift_hold` frame. The `lift_hold` profile is still an assisted visual demo, not a contact-physics grasp proof.
+
 ## Run PPO Smoke Test
 
 Activate the RL virtual environment:
@@ -327,7 +348,10 @@ robot-sim-project/
 ├── rl_training/
 │   ├── arm_gazebo_env.py
 │   ├── evaluate_policy.py
+│   ├── evaluate_scripted_demo.py
 │   ├── random_policy_test.py
+│   ├── scripted_demo_eval_report.md
+│   ├── scripted_demo_eval_report.json
 │   ├── scripted_grasp_demo.py
 │   ├── train_ppo.py
 │   └── models/

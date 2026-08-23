@@ -1,0 +1,297 @@
+{
+  "generated_at": "2026-08-23T14:42:14+00:00",
+  "command": "python3 rl_training/evaluate_scripted_demo.py --profiles pinch lift_hold --settle-time 0.4 --final-hold-time 1.0",
+  "summaries": [
+    {
+      "profile": "pinch",
+      "steps": 8,
+      "passed": true,
+      "reason": "all checks passed",
+      "start_cube_z": 1.0,
+      "final_cube_z": 1.0,
+      "max_cube_z": 1.0,
+      "final_lift_height": 0.0,
+      "max_lift_height": 0.0,
+      "min_distance": 0.09815467894077301,
+      "max_gripper_closed": 0.9991627931594849,
+      "success_seen": true,
+      "done_seen": true,
+      "assisted_attach_acquired": false
+    },
+    {
+      "profile": "lift_hold",
+      "steps": 15,
+      "passed": true,
+      "reason": "all checks passed",
+      "start_cube_z": 1.0,
+      "final_cube_z": 1.2041614055633545,
+      "max_cube_z": 1.2041614055633545,
+      "final_lift_height": 0.2041614055633545,
+      "max_lift_height": 0.2041614055633545,
+      "min_distance": 0.03828980773687363,
+      "max_gripper_closed": 0.9800080060958862,
+      "success_seen": true,
+      "done_seen": true,
+      "assisted_attach_acquired": true
+    }
+  ],
+  "records": {
+    "pinch": [
+      {
+        "label": "reset",
+        "reward": 0.0,
+        "ee_z": 1.1144659519195557,
+        "cube_z": 1.0,
+        "distance": 0.11629176884889603,
+        "gripper_closed": 0.17841655015945435,
+        "gripper_opening": 0.03286333754658699,
+        "success": 0.0,
+        "done": 0.0
+      },
+      {
+        "label": "pre_grasp_hold",
+        "reward": 0.18942279322489153,
+        "ee_z": 1.0991301536560059,
+        "cube_z": 1.0,
+        "distance": 0.09920406341552734,
+        "gripper_closed": 0.010374875739216805,
+        "gripper_opening": 0.03958500549197197,
+        "success": 0.0,
+        "done": 0.0
+      },
+      {
+        "label": "close_1",
+        "reward": 0.2212806170332955,
+        "ee_z": 1.0981141328811646,
+        "cube_z": 1.0,
+        "distance": 0.09819915145635605,
+        "gripper_closed": 0.18932996690273285,
+        "gripper_opening": 0.032426800578832626,
+        "success": 0.0,
+        "done": 0.0
+      },
+      {
+        "label": "close_2",
+        "reward": 0.2544854314417583,
+        "ee_z": 1.098071575164795,
+        "cube_z": 1.0,
+        "distance": 0.09815727174282074,
+        "gripper_closed": 0.3841397166252136,
+        "gripper_opening": 0.024634411558508873,
+        "success": 0.0,
+        "done": 0.0
+      },
+      {
+        "label": "close_3",
+        "reward": 0.2882207425961397,
+        "ee_z": 1.0980693101882935,
+        "cube_z": 1.0,
+        "distance": 0.09815480560064316,
+        "gripper_closed": 0.5855371356010437,
+        "gripper_opening": 0.016578515991568565,
+        "success": 0.0,
+        "done": 0.0
+      },
+      {
+        "label": "close_4",
+        "reward": 5.322236978181671,
+        "ee_z": 1.098069190979004,
+        "cube_z": 1.0,
+        "distance": 0.09815468639135361,
+        "gripper_closed": 0.785527229309082,
+        "gripper_opening": 0.008578910492360592,
+        "success": 1.0,
+        "done": 1.0
+      },
+      {
+        "label": "close_5",
+        "reward": 5.355169671783505,
+        "ee_z": 1.098069190979004,
+        "cube_z": 1.0,
+        "distance": 0.09815467894077301,
+        "gripper_closed": 0.9802502989768982,
+        "gripper_opening": 0.0007899876800365746,
+        "success": 1.0,
+        "done": 1.0
+      },
+      {
+        "label": "hold",
+        "reward": 5.358135548036447,
+        "ee_z": 1.098069190979004,
+        "cube_z": 1.0,
+        "distance": 0.09815467894077301,
+        "gripper_closed": 0.9991627931594849,
+        "gripper_opening": 3.348849350004457e-05,
+        "success": 1.0,
+        "done": 1.0
+      }
+    ],
+    "lift_hold": [
+      {
+        "label": "reset",
+        "reward": 0.0,
+        "ee_z": 1.098069190979004,
+        "cube_z": 1.0,
+        "distance": 0.09815467894077301,
+        "gripper_closed": 0.28816673159599304,
+        "gripper_opening": 0.028473330661654472,
+        "success": 0.0,
+        "done": 0.0
+      },
+      {
+        "label": "pre_grasp_hold",
+        "reward": 0.19191183847836835,
+        "ee_z": 1.098069190979004,
+        "cube_z": 1.0,
+        "distance": 0.09815467894077301,
+        "gripper_closed": 0.015081138350069523,
+        "gripper_opening": 0.039396755397319794,
+        "success": 0.0,
+        "done": 0.0
+      },
+      {
+        "label": "close_1",
+        "reward": 0.22070988058603783,
+        "ee_z": 1.098069190979004,
+        "cube_z": 1.0,
+        "distance": 0.09815467894077301,
+        "gripper_closed": 0.18404126167297363,
+        "gripper_opening": 0.03263834863901138,
+        "success": 0.0,
+        "done": 0.0
+      },
+      {
+        "label": "close_2",
+        "reward": 0.25417437767288364,
+        "ee_z": 1.098069190979004,
+        "cube_z": 1.0,
+        "distance": 0.09815467894077301,
+        "gripper_closed": 0.3839249908924103,
+        "gripper_opening": 0.024643000215291977,
+        "success": 0.0,
+        "done": 0.0
+      },
+      {
+        "label": "close_3",
+        "reward": 0.287256889772041,
+        "ee_z": 1.098069190979004,
+        "cube_z": 1.0,
+        "distance": 0.09815467894077301,
+        "gripper_closed": 0.577812671661377,
+        "gripper_opening": 0.016887493431568146,
+        "success": 0.0,
+        "done": 0.0
+      },
+      {
+        "label": "close_4",
+        "reward": 5.321645914080431,
+        "ee_z": 1.098069190979004,
+        "cube_z": 1.0,
+        "distance": 0.09815467894077301,
+        "gripper_closed": 0.7817766666412354,
+        "gripper_opening": 0.008728932589292526,
+        "success": 1.0,
+        "done": 1.0
+      },
+      {
+        "label": "close_5",
+        "reward": 5.355131482696756,
+        "ee_z": 1.098069190979004,
+        "cube_z": 1.0,
+        "distance": 0.09815467894077301,
+        "gripper_closed": 0.9800080060958862,
+        "gripper_opening": 0.0007996807689778507,
+        "success": 1.0,
+        "done": 1.0
+      },
+      {
+        "label": "lift_1",
+        "reward": 6.176280246040613,
+        "ee_z": 1.134704828262329,
+        "cube_z": 1.0877777338027954,
+        "distance": 0.046953700482845306,
+        "gripper_closed": 0.9771127104759216,
+        "gripper_opening": 0.0009154907311312854,
+        "success": 1.0,
+        "done": 1.0
+      },
+      {
+        "label": "lift_2",
+        "reward": 6.433725722146092,
+        "ee_z": 1.1709749698638916,
+        "cube_z": 1.122020959854126,
+        "distance": 0.048957761377096176,
+        "gripper_closed": 0.9203931093215942,
+        "gripper_opening": 0.003184275468811393,
+        "success": 1.0,
+        "done": 1.0
+      },
+      {
+        "label": "lift_3",
+        "reward": 6.746757138749966,
+        "ee_z": 1.2068308591842651,
+        "cube_z": 1.160933256149292,
+        "distance": 0.045915067195892334,
+        "gripper_closed": 0.893907904624939,
+        "gripper_opening": 0.004243684001266956,
+        "success": 1.0,
+        "done": 1.0
+      },
+      {
+        "label": "lift_4",
+        "reward": 6.983794123288807,
+        "ee_z": 1.2422306537628174,
+        "cube_z": 1.1923881769180298,
+        "distance": 0.04984612762928009,
+        "gripper_closed": 0.8679242730140686,
+        "gripper_opening": 0.005283028353005648,
+        "success": 1.0,
+        "done": 1.0
+      },
+      {
+        "label": "hold_lift_1",
+        "reward": 7.092436641293388,
+        "ee_z": 1.2422316074371338,
+        "cube_z": 1.2041614055633545,
+        "distance": 0.03828980773687363,
+        "gripper_closed": 0.8077042102813721,
+        "gripper_opening": 0.007691831327974796,
+        "success": 1.0,
+        "done": 1.0
+      },
+      {
+        "label": "hold_lift_2",
+        "reward": 7.0865944082729175,
+        "ee_z": 1.2422316074371338,
+        "cube_z": 1.2041614055633545,
+        "distance": 0.03828980773687363,
+        "gripper_closed": 0.7807173728942871,
+        "gripper_opening": 0.008771305903792381,
+        "success": 1.0,
+        "done": 1.0
+      },
+      {
+        "label": "hold_lift_3",
+        "reward": 7.080591379847451,
+        "ee_z": 1.2422316074371338,
+        "cube_z": 1.2041614055633545,
+        "distance": 0.03828980773687363,
+        "gripper_closed": 0.7527309656143188,
+        "gripper_opening": 0.00989076029509306,
+        "success": 1.0,
+        "done": 1.0
+      },
+      {
+        "label": "final_hold",
+        "reward": 7.080073750488337,
+        "ee_z": 1.2422316074371338,
+        "cube_z": 1.2041614055633545,
+        "distance": 0.03828980773687363,
+        "gripper_closed": 0.7500020265579224,
+        "gripper_opening": 0.009999919682741165,
+        "success": 1.0,
+        "done": 1.0
+      }
+    ]
+  }
+}

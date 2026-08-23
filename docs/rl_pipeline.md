@@ -204,6 +204,43 @@ Saved sample output:
 rl_training/scripted_grasp_demo_output.txt
 ```
 
+## Scripted Demo Evaluation
+
+File:
+
+```text
+rl_training/evaluate_scripted_demo.py
+```
+
+Role:
+
+Runs deterministic scripted profiles through `ArmGazeboEnv` and records repeatable task metrics. The default command evaluates:
+
+```text
+pinch
+lift_hold
+```
+
+Command:
+
+```bash
+cd ~/robot_ws/src/robot-sim-project
+source /opt/ros/lyrical/setup.bash
+source ~/robot_ws/install/setup.bash
+python3 rl_training/evaluate_scripted_demo.py --profiles pinch lift_hold
+```
+
+Saved reports:
+
+```text
+rl_training/scripted_demo_eval_report.md
+rl_training/scripted_demo_eval_report.json
+```
+
+The `pinch` check validates close-only behavior using end-effector distance, gripper closure, and success signals. The `lift_hold` check validates the current assisted visualization path by checking success, gripper closure, assisted attach acquisition, max lift height, and final lift height.
+
+This is a regression report for engineering progress. It is not a trained-policy score and does not prove contact-physical grasping.
+
 ## PPO Smoke Test
 
 Files:
@@ -245,6 +282,7 @@ rl_training/ppo_smoke_eval_output.txt
 - The target cube can be reset to a deterministic Gazebo pose at the start of an episode.
 - Python can call ROS services/topics and provide Gymnasium-style `reset()` / `step(action)`.
 - A deterministic scripted demo can reuse the same environment interface to show pre-grasp alignment, gripper-close behavior, and assisted lift-and-hold visualization.
+- Scripted demos can now be evaluated into committed Markdown/JSON reports instead of relying only on screen recordings.
 - Stable-Baselines3 PPO can run against the environment.
 - A model can be saved and loaded for evaluation.
 
