@@ -5,6 +5,7 @@ it bridges Python RL code to the ROS 2 task interfaces that already exist:
 
 - /arm_task/action
 - /arm_task/reset
+- /arm_task/reset_cube
 - /arm_task/evaluator_reset
 - /arm_task/observation
 - /arm_task/reward
@@ -54,13 +55,19 @@ class ArmGazeboEnv(BaseEnv):
 
     metadata = {"render_modes": []}
 
-    def __init__(self, step_timeout: float = 4.0, settle_time: float = 0.2) -> None:
+    def __init__(
+        self,
+        step_timeout: float = 4.0,
+        settle_time: float = 0.2,
+        require_cube_reset: bool = False,
+    ) -> None:
         if not rclpy.ok():
             rclpy.init()
 
         self.node: Node = rclpy.create_node("arm_gazebo_env")
         self.step_timeout = step_timeout
         self.settle_time = settle_time
+        self.require_cube_reset = require_cube_reset
         self.observation_size = 20
         self._data = StepData()
 
@@ -76,6 +83,7 @@ class ArmGazeboEnv(BaseEnv):
             Float64MultiArray, "/arm_task/evaluation", self._on_evaluation, 10)
 
         self.task_reset_client = self.node.create_client(Trigger, "/arm_task/reset")
+        self.cube_reset_client = self.node.create_client(Trigger, "/arm_task/reset_cube")
         self.evaluator_reset_client = self.node.create_client(
             Trigger, "/arm_task/evaluator_reset")
 
@@ -99,6 +107,11 @@ class ArmGazeboEnv(BaseEnv):
             np.random.seed(seed)
 
         self._data = StepData()
+        self._call_optional_trigger(
+            self.cube_reset_client,
+            "/arm_task/reset_cube",
+            required=self.require_cube_reset,
+        )
         self._call_trigger(self.task_reset_client, "/arm_task/reset")
         self._call_trigger(self.evaluator_reset_client, "/arm_task/evaluator_reset")
         self._spin_for(self.settle_time)
@@ -154,6 +167,37 @@ class ArmGazeboEnv(BaseEnv):
         rclpy.spin_until_future_complete(self.node, future, timeout_sec=self.step_timeout)
         if not future.done() or future.result() is None:
             raise RuntimeError(f"Service call failed: {service_name}")
+        if not bool(future.result().success):
+            raise RuntimeError(
+                f"Service call returned failure: {service_name}: {future.result().message}")
+
+    def _call_optional_trigger(
+        self,
+        client: Any,
+        service_name: str,
+        *,
+        required: bool,
+    ) -> None:
+        if not client.wait_for_service(timeout_sec=0.5):
+            if required:
+                raise RuntimeError(f"Service not available: {service_name}")
+            self.node.get_logger().warn(
+                f"Optional service not available, skipping: {service_name}")
+            return
+
+        future = client.call_async(Trigger.Request())
+        rclpy.spin_until_future_complete(self.node, future, timeout_sec=self.step_timeout)
+        if not future.done() or future.result() is None:
+            if required:
+                raise RuntimeError(f"Service call failed: {service_name}")
+            self.node.get_logger().warn(f"Optional service call failed: {service_name}")
+            return
+        if not bool(future.result().success):
+            message = future.result().message
+            if required:
+                raise RuntimeError(f"Service call returned failure: {service_name}: {message}")
+            self.node.get_logger().warn(
+                f"Optional service returned failure: {service_name}: {message}")
 
     def _wait_for_observation(self) -> np.ndarray:
         start = time.monotonic()

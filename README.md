@@ -24,7 +24,7 @@ This demo shows the robot arm running in the Gazebo table-and-cube task scene wh
 - Modeled a 3-DOF robotic arm and simple gripper using URDF/Xacro, including visual, collision, inertial, and ros2_control configuration.
 - Integrated Gazebo Sim, gz_ros2_control, joint state broadcaster, arm position controller, and gripper position controller.
 - Added a Gazebo task scene with `task_table` and `target_cube` as the base for manipulation/RL experiments.
-- Implemented ROS 2 task interfaces for action, reset, observation, reward, done, success, and evaluation metrics.
+- Implemented ROS 2 task interfaces for action, arm reset, cube reset, observation, reward, done, success, and evaluation metrics.
 - Wrapped the ROS task interfaces in a Python Gymnasium-style environment with `reset()` and `step(action)`.
 - Ran a Stable-Baselines3 PPO smoke test using CPU PyTorch and saved the model/output artifacts.
 - Documented build, launch, debugging, RL pipeline, and resume-facing project descriptions.
@@ -48,6 +48,8 @@ flowchart LR
   H --> A
   J --> A
   K --> A
+  A -->|reset episode| M[/arm_task/reset_cube/]
+  M -->|Gazebo set_pose| N[Gazebo target_cube]
 ```
 
 More detail:
@@ -139,11 +141,19 @@ ros2 topic pub --once /arm_task/action std_msgs/msg/Float64MultiArray "{data: [1
 ```text
 /arm_task/reset
 type: std_srvs/srv/Trigger
+role: reset arm joint commands to the home command
+
+/arm_task/reset_cube
+type: std_srvs/srv/Trigger
+role: reset target_cube to the default Gazebo pose
 ```
 
 ```bash
 ros2 service call /arm_task/reset std_srvs/srv/Trigger "{}"
+ros2 service call /arm_task/reset_cube std_srvs/srv/Trigger "{}"
 ```
+
+`/arm_task/reset_cube` is provided by `cube_reset_service.py`. It calls Gazebo's `/world/pick_place_world/set_pose` service and restores `target_cube` to `(0.65, 0.0, 0.90)` with identity orientation. `ArmGazeboEnv.reset()` calls this service when it is available, then resets the arm command and evaluator state.
 
 ### Observation
 
@@ -217,7 +227,7 @@ parsed by gazebo_named_pose_publisher.py using entity name "target_cube"
 published to ROS as /arm_task/target_cube_pose
 ```
 
-Implementation note: the current VM does not expose Gazebo Transport C++ development headers, so the first named-pose bridge is a Python ROS 2 node that parses `gz topic -e` output and keeps the entity name. This removes the previous pose-index assumption while avoiding extra system dependencies.
+Implementation note: the current VM does not expose Gazebo Transport C++ development headers, so the first named-pose bridge is a Python ROS 2 node that parses `gz topic -e` output and keeps the entity name. The cube reset service similarly calls `gz service` from Python instead of linking Gazebo Transport C++ directly. This removes the previous pose-index assumption and adds deterministic episode reset while avoiding extra system dependencies.
 
 ## Run Python RL Smoke Test
 
@@ -296,5 +306,6 @@ robot-sim-project/
 
 - The arm model is intentionally simple and has only 3 DOF plus a simple gripper.
 - The reward now includes distance, proximity, gripper-closing, lift, and velocity terms, but still does not prove true cube grasp success.
+- Episode reset restores the arm command and target cube pose, but does not yet randomize cube placement or reset every physical velocity term explicitly.
 - The PPO result is a smoke test, not a trained manipulation policy.
 - Future work should replace the Python text parser with a native Gazebo Transport subscriber when Gazebo C++ development headers are available, and add contact-aware grasp success logic.

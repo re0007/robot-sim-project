@@ -38,6 +38,12 @@ def generate_launch_description():
         output="screen",
     )
 
+    cube_reset_service = Node(
+        package="robot_sim_project",
+        executable="cube_reset_service.py",
+        output="screen",
+    )
+
     spawn_entity = Node(
         package="ros_gz_sim",
         executable="create",
@@ -116,6 +122,7 @@ def generate_launch_description():
             robot_state_publisher,
             gazebo,
             named_pose_publisher,
+            cube_reset_service,
             spawn_entity,
             start_joint_state_broadcaster,
             start_arm_position_controller,

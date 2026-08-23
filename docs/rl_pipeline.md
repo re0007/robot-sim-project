@@ -39,6 +39,33 @@ Service:
 Role:
 
 Converts a 4D normalized action into bounded joint and gripper commands.
+`/arm_task/reset` restores the commanded arm state to:
+
+```text
+[shoulder=0.20, elbow=-0.45, wrist=0.30, gripper=0.02]
+```
+
+### `cube_reset_service`
+
+Service:
+
+```text
+/arm_task/reset_cube
+```
+
+Role:
+
+Restores `target_cube` to the default Gazebo pose at the start of an episode:
+
+```text
+[x=0.65, y=0.0, z=0.90, orientation=identity]
+```
+
+Implementation:
+
+```text
+cube_reset_service.py -> gz service /world/pick_place_world/set_pose
+```
 
 ### `arm_observation_publisher`
 
@@ -125,9 +152,12 @@ close()
 `reset()` calls:
 
 ```text
+/arm_task/reset_cube
 /arm_task/reset
 /arm_task/evaluator_reset
 ```
+
+`/arm_task/reset_cube` is optional in the Python wrapper for compatibility with older manual launch sessions. The normal Gazebo launch starts it automatically, so regular training episodes reset both the cube pose and arm command state.
 
 `step(action)` publishes:
 
@@ -182,6 +212,7 @@ rl_training/ppo_smoke_eval_output.txt
 - The observation now includes a task-space signal, not only joint states.
 - Reward now exposes separate distance, gripper, lift, and velocity terms.
 - The target cube position is parsed from Gazebo's live world pose topic by entity name.
+- The target cube can be reset to a deterministic Gazebo pose at the start of an episode.
 - Python can call ROS services/topics and provide Gymnasium-style `reset()` / `step(action)`.
 - Stable-Baselines3 PPO can run against the environment.
 - A model can be saved and loaded for evaluation.

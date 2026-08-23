@@ -15,6 +15,7 @@ It connects to the ROS 2 task interfaces:
 
 - `/arm_task/action`
 - `/arm_task/reset`
+- `/arm_task/reset_cube`
 - `/arm_task/evaluator_reset`
 - `/arm_task/observation`
 - `/arm_task/reward`
@@ -31,7 +32,7 @@ source install/setup.bash
 ros2 launch robot_sim_project gazebo.launch.py
 ```
 
-`gazebo.launch.py` starts `arm_task_controller` automatically. Start the observation and evaluator nodes in separate terminals or background processes:
+`gazebo.launch.py` starts `arm_task_controller` and `cube_reset_service.py` automatically. Start the observation and evaluator nodes in separate terminals or background processes:
 
 ```bash
 cd ~/robot_ws
@@ -52,6 +53,7 @@ python3 rl_training/random_policy_test.py --steps 10
 Expected result:
 
 - `reset()` returns a 20-dimensional observation with joint state, approximate end-effector position, target cube position, end-effector-to-cube vector, and distance.
+- `reset()` calls `/arm_task/reset_cube` when available, then resets the arm command and evaluator state.
 - Each `step(action)` publishes a 4-dimensional action.
 - Each step returns observation, reward, terminated, truncated, and info.
 - `info["evaluation"]` includes distance, gripper, lift, velocity, success, done, and step-count metrics.

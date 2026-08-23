@@ -41,6 +41,7 @@ install(TARGETS
 )
 
 install(PROGRAMS
+  scripts/cube_reset_service.py
   scripts/gazebo_named_pose_publisher.py
   DESTINATION lib/${PROJECT_NAME}
 )
