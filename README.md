@@ -8,15 +8,11 @@ This project started as a ROS 2 C++ robot-arm simulation and has been extended i
 
 ## Demos
 
-### Gazebo Arm And Gripper Demo
+### Assisted Lift-Hold Demo
 
-![Gazebo arm and gripper demo](docs/images/gazebo_arm_gripper_demo.gif)
+<video src="docs/images/stage19_lift_hold_demo.webm" controls width="720"></video>
 
-### Stage 2 Task Control Demo
-
-![RL-oriented task controller demo](docs/images/stage2_arm_task_controller_demo.gif)
-
-This demo shows the robot arm running in the Gazebo table-and-cube task scene while receiving normalized action commands through `/arm_task/action`.
+This demo shows the robot arm starting from the task reset pose, closing the gripper around the table-top cube, lifting the cube, and holding it in the air. The lift-and-hold segment uses the documented assisted Gazebo pose update path while contact-aware grasp constraints are still future work.
 
 ## Project Highlights
 
