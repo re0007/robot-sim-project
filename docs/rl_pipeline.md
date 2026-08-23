@@ -186,13 +186,15 @@ rl_training/scripted_grasp_demo.py
 
 Role:
 
-Runs a deterministic sequence through the same `ArmGazeboEnv` wrapper. The default `pinch` profile is a grasp-first visual sanity check:
+Runs a deterministic sequence through the same `ArmGazeboEnv` wrapper. The default `lift_hold` profile is a grasp-and-lift visual sanity check:
 
 ```text
-reset pre-grasp pose -> hold alignment -> close gripper actions -> hold
+reset pre-grasp pose -> hold alignment -> close gripper actions -> assisted cube lift -> hold
 ```
 
-The older wider approach arc is still available with `--profile wide`. The script prints per-step action, reward, task distance, gripper opening / closed ratio, success, and done. This is intended as a repeatable visual sanity check before recording a stronger demo video; it is not a trained policy.
+The close-only grasp demo is available with `--profile pinch`, and the older wider approach arc is still available with `--profile wide`. The script prints per-step action, reward, end-effector height, cube height, task distance, gripper opening / closed ratio, success, and done. This is intended as a repeatable visual sanity check before recording a stronger demo video; it is not a trained policy.
+
+For `lift_hold`, once the evaluator reports a grasp-like success condition, the script records the cube-to-end-effector offset and repeatedly calls Gazebo's `set_pose` service while the arm lifts and holds. This is an explicit assisted-attachment demo path until contact sensors or a real fixed grasp constraint are implemented.
 
 The script defaults to `--settle-time 0.5` so the motion is slower and easier to see in screen recordings.
 
@@ -242,13 +244,14 @@ rl_training/ppo_smoke_eval_output.txt
 - The target cube position is parsed from Gazebo's live world pose topic by entity name.
 - The target cube can be reset to a deterministic Gazebo pose at the start of an episode.
 - Python can call ROS services/topics and provide Gymnasium-style `reset()` / `step(action)`.
-- A deterministic scripted demo can reuse the same environment interface to show pre-grasp alignment and gripper-close behavior.
+- A deterministic scripted demo can reuse the same environment interface to show pre-grasp alignment, gripper-close behavior, and assisted lift-and-hold visualization.
 - Stable-Baselines3 PPO can run against the environment.
 - A model can be saved and loaded for evaluation.
 
 ## What It Does Not Prove Yet
 
 - It does not yet use true contact sensors, so grasp success is still an engineered proximity-plus-closure signal.
+- The lift-and-hold demo uses assisted Gazebo pose updates rather than contact physics.
 - The current named-pose bridge uses a Python text parser around `gz topic -e` because Gazebo Transport C++ development headers are not installed in the VM.
 - The end-effector position is approximate forward kinematics, not a full TF-based or Gazebo-derived pose.
 - It does not solve full embodied manipulation.
@@ -259,5 +262,6 @@ rl_training/ppo_smoke_eval_output.txt
 - Replace the Python named-pose parser with a native Gazebo Transport subscriber.
 - Replace simplified end-effector estimation with TF or a more complete forward-kinematics model.
 - Add gripper contact sensing and stronger grasp/lift success conditions.
+- Replace assisted cube pose updates with a real grasp constraint or contact-driven lifting.
 - Replace smoke-test joint limits with a more complete planning/control layer.
 - Add video demonstration after the visual task behavior looks more natural.

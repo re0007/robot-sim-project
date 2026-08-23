@@ -65,10 +65,16 @@ python3 rl_training/scripted_grasp_demo.py
 Expected result:
 
 - The script resets the episode through the same environment wrapper.
-- The default `pinch` profile holds the reset pre-grasp alignment, then closes the gripper.
+- The default `lift_hold` profile holds the reset pre-grasp alignment, closes the gripper, then uses assisted Gazebo pose updates to lift and hold the cube for visual recording.
 - The reset pose opens the gripper to the full `0.04` command, so the close phase is visually distinct from the approach phase.
 - The default per-action wait is `0.5` seconds so the motion is easier to see in a screen recording.
-- Each printed step includes action, reward, task distance, gripper opening / closed ratio, success, and done.
+- Each printed step includes action, reward, end-effector height, cube height, task distance, gripper opening / closed ratio, success, and done.
+
+Use the close-only grasp demo with:
+
+```bash
+python3 rl_training/scripted_grasp_demo.py --profile pinch
+```
 
 Use the older retreat-and-approach arc with:
 

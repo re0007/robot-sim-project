@@ -254,7 +254,7 @@ rl_training/random_policy_sample_output.txt
 
 ## Run Scripted Grasp Demo
 
-This deterministic demo is a visual sanity check, not a learned policy. It resets the episode to a pre-grasp pose, holds alignment with the cube, then closes the gripper while printing reward/evaluation metrics.
+This deterministic demo is a visual sanity check, not a learned policy. It resets the episode to a pre-grasp pose, closes the gripper, then uses an assisted Gazebo pose update to lift the cube with the gripper and hold it above the table while printing reward/evaluation metrics.
 
 ```bash
 cd ~/robot_ws/src/robot-sim-project
@@ -263,7 +263,15 @@ source ~/robot_ws/install/setup.bash
 python3 rl_training/scripted_grasp_demo.py
 ```
 
+The default `lift_hold` profile is intended for the next screen recording. Its lift-and-hold segment uses `gz service /world/pick_place_world/set_pose` to keep the cube visually attached after the gripper reaches the grasp-like success condition. This is an explicit demo aid until the project adds contact-aware grasp constraints or sensors.
+
 The default per-action wait is `0.5` seconds so the motion is easier to see in a recording.
+
+Use the close-only grasp demo with:
+
+```bash
+python3 rl_training/scripted_grasp_demo.py --profile pinch
+```
 
 Use the older retreat-and-approach arc with:
 
@@ -338,7 +346,8 @@ robot-sim-project/
 
 - The arm model is intentionally simple and has only 3 DOF plus a simple gripper.
 - The reward now includes distance, proximity, gripper-closing, lift, and velocity terms. The success flag requires either lift or a grasp-like condition: close enough to the cube with a mostly closed gripper.
+- The scripted lift-and-hold recording demo uses Gazebo pose updates to keep the cube attached after grasp success; it is a visual engineering demo, not a contact-physics proof.
 - Episode reset restores the arm command and target cube pose, but does not yet randomize cube placement or reset every physical velocity term explicitly.
 - The controller joint command limits were widened within the URDF joint limits to support the task-oriented home pose; this is still a simple position-command interface, not a full motion planner.
 - The PPO result is a smoke test, not a trained manipulation policy.
-- Future work should replace the Python text parser with a native Gazebo Transport subscriber when Gazebo C++ development headers are available, and add true contact-aware grasp success logic.
+- Future work should replace the Python text parser with a native Gazebo Transport subscriber when Gazebo C++ development headers are available, and replace the assisted lift demo with true contact-aware grasp success logic.
