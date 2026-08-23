@@ -248,6 +248,23 @@ Sample output:
 rl_training/random_policy_sample_output.txt
 ```
 
+## Run Scripted Approach Demo
+
+This deterministic demo is a visual sanity check, not a learned policy. It resets the episode, takes a few conservative approach actions, then closes the gripper while printing reward/evaluation metrics.
+
+```bash
+cd ~/robot_ws/src/robot-sim-project
+source /opt/ros/lyrical/setup.bash
+source ~/robot_ws/install/setup.bash
+python3 rl_training/scripted_grasp_demo.py
+```
+
+Sample output:
+
+```text
+rl_training/scripted_grasp_demo_output.txt
+```
+
 ## Run PPO Smoke Test
 
 Activate the RL virtual environment:
@@ -293,6 +310,7 @@ robot-sim-project/
 │   ├── arm_gazebo_env.py
 │   ├── evaluate_policy.py
 │   ├── random_policy_test.py
+│   ├── scripted_grasp_demo.py
 │   ├── train_ppo.py
 │   └── models/
 └── robot_sim_project/

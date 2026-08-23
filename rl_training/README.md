@@ -8,6 +8,7 @@ The current stage includes:
 
 - a Gymnasium-compatible environment wrapper
 - a random-policy smoke test
+- a deterministic scripted approach-and-close demo
 - a short PPO smoke-test trainer
 - a saved smoke-test PPO model
 
@@ -58,6 +59,27 @@ Expected result:
 - Each `step(action)` publishes a 4-dimensional action.
 - Each step returns observation, reward, terminated, truncated, and info.
 - `info["evaluation"]` includes distance, gripper, lift, velocity, success, done, and step-count metrics.
+
+## Scripted Approach Demo
+
+```bash
+cd ~/robot_ws/src/robot-sim-project
+source /opt/ros/lyrical/setup.bash
+source ~/robot_ws/install/setup.bash
+python3 rl_training/scripted_grasp_demo.py
+```
+
+Expected result:
+
+- The script resets the episode through the same environment wrapper.
+- It takes a few conservative approach actions, then closes the gripper.
+- Each printed step includes action, reward, task distance, gripper opening / closed ratio, success, and done.
+
+Generated artifact:
+
+```text
+rl_training/scripted_grasp_demo_output.txt
+```
 
 ## Dependency Notes
 

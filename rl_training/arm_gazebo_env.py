@@ -181,7 +181,7 @@ class ArmGazeboEnv(BaseEnv):
         if not client.wait_for_service(timeout_sec=0.5):
             if required:
                 raise RuntimeError(f"Service not available: {service_name}")
-            self.node.get_logger().warn(
+            self.node.get_logger().warning(
                 f"Optional service not available, skipping: {service_name}")
             return
 
@@ -190,13 +190,13 @@ class ArmGazeboEnv(BaseEnv):
         if not future.done() or future.result() is None:
             if required:
                 raise RuntimeError(f"Service call failed: {service_name}")
-            self.node.get_logger().warn(f"Optional service call failed: {service_name}")
+            self.node.get_logger().warning(f"Optional service call failed: {service_name}")
             return
         if not bool(future.result().success):
             message = future.result().message
             if required:
                 raise RuntimeError(f"Service call returned failure: {service_name}: {message}")
-            self.node.get_logger().warn(
+            self.node.get_logger().warning(
                 f"Optional service returned failure: {service_name}: {message}")
 
     def _wait_for_observation(self) -> np.ndarray:

@@ -176,6 +176,30 @@ Then reads:
 /arm_task/evaluation
 ```
 
+## Scripted Approach Demo
+
+File:
+
+```text
+rl_training/scripted_grasp_demo.py
+```
+
+Role:
+
+Runs a deterministic sequence through the same `ArmGazeboEnv` wrapper:
+
+```text
+reset -> approach actions -> close gripper actions -> hold
+```
+
+The script prints per-step action, reward, task distance, gripper opening / closed ratio, success, and done. This is intended as a repeatable visual sanity check before recording a stronger demo video; it is not a trained policy.
+
+Saved sample output:
+
+```text
+rl_training/scripted_grasp_demo_output.txt
+```
+
 ## PPO Smoke Test
 
 Files:
@@ -216,6 +240,7 @@ rl_training/ppo_smoke_eval_output.txt
 - The target cube position is parsed from Gazebo's live world pose topic by entity name.
 - The target cube can be reset to a deterministic Gazebo pose at the start of an episode.
 - Python can call ROS services/topics and provide Gymnasium-style `reset()` / `step(action)`.
+- A deterministic scripted demo can reuse the same environment interface to show approach and gripper-close behavior.
 - Stable-Baselines3 PPO can run against the environment.
 - A model can be saved and loaded for evaluation.
 
