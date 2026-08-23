@@ -192,13 +192,21 @@ Published topics:
 Evaluation vector:
 
 ```text
-[reward, task_distance, velocity_norm, success, done, step_count]
+[reward, task_distance, velocity_norm, gripper_opening, gripper_closed,
+ proximity_reward, gripper_close_reward, cube_lift_height, lift_reward,
+ velocity_penalty, success, done, step_count]
 ```
 
 Current smoke-test reward:
 
 ```text
-reward = -end_effector_to_cube_distance - 0.01 * velocity_norm
+reward =
+  -end_effector_to_cube_distance
+  + proximity_reward
+  + gripper_close_reward
+  + lift_reward
+  - velocity_penalty
+  + success_reward_if_done
 ```
 
 Current target cube position source:
@@ -287,6 +295,6 @@ robot-sim-project/
 ## Current Limitations
 
 - The arm model is intentionally simple and has only 3 DOF plus a simple gripper.
-- The reward is currently based on approximate end-effector-to-cube distance, not true cube grasp success.
+- The reward now includes distance, proximity, gripper-closing, lift, and velocity terms, but still does not prove true cube grasp success.
 - The PPO result is a smoke test, not a trained manipulation policy.
-- Future work should replace the Python text parser with a native Gazebo Transport subscriber when Gazebo C++ development headers are available, and add grasp/lift success logic.
+- Future work should replace the Python text parser with a native Gazebo Transport subscriber when Gazebo C++ development headers are available, and add contact-aware grasp success logic.

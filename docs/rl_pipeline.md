@@ -84,12 +84,26 @@ Service:
 
 Role:
 
-Computes reward/done using the end-effector-to-cube distance contained in the 20D observation. It counts episode steps from received actions, not from high-frequency observations.
+Computes reward/done using task-space distance, gripper state, cube lift height, and velocity from the 20D observation. It counts episode steps from received actions, not from high-frequency observations.
 
 Current reward:
 
 ```text
-reward = -end_effector_to_cube_distance - 0.01 * velocity_norm
+reward =
+  -end_effector_to_cube_distance
+  + proximity_reward
+  + gripper_close_reward
+  + lift_reward
+  - velocity_penalty
+  + success_reward_if_done
+```
+
+The evaluator publishes these metrics:
+
+```text
+[reward, task_distance, velocity_norm, gripper_opening, gripper_closed,
+ proximity_reward, gripper_close_reward, cube_lift_height, lift_reward,
+ velocity_penalty, success, done, step_count]
 ```
 
 ## Python Environment
@@ -166,7 +180,7 @@ rl_training/ppo_smoke_eval_output.txt
 
 - ROS 2 C++ nodes can expose an RL-style task interface.
 - The observation now includes a task-space signal, not only joint states.
-- Reward can use approximate end-effector-to-cube distance.
+- Reward now exposes separate distance, gripper, lift, and velocity terms.
 - The target cube position is parsed from Gazebo's live world pose topic by entity name.
 - Python can call ROS services/topics and provide Gymnasium-style `reset()` / `step(action)`.
 - Stable-Baselines3 PPO can run against the environment.
@@ -184,6 +198,6 @@ rl_training/ppo_smoke_eval_output.txt
 
 - Replace the Python named-pose parser with a native Gazebo Transport subscriber.
 - Replace simplified end-effector estimation with TF or a more complete forward-kinematics model.
-- Add gripper contact, cube lift, and success/failure conditions.
+- Add gripper contact sensing and stronger grasp/lift success conditions.
 - Improve robot home pose and joint limits for more natural task behavior.
 - Add video demonstration after the visual task behavior looks more natural.

@@ -54,6 +54,7 @@ Expected result:
 - `reset()` returns a 20-dimensional observation with joint state, approximate end-effector position, target cube position, end-effector-to-cube vector, and distance.
 - Each `step(action)` publishes a 4-dimensional action.
 - Each step returns observation, reward, terminated, truncated, and info.
+- `info["evaluation"]` includes distance, gripper, lift, velocity, success, done, and step-count metrics.
 
 ## Dependency Notes
 

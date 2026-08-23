@@ -21,6 +21,11 @@ public:
     success_threshold_ = declare_parameter<double>("success_threshold", 0.08);
     velocity_penalty_scale_ = declare_parameter<double>("velocity_penalty_scale", 0.01);
     success_reward_ = declare_parameter<double>("success_reward", 5.0);
+    proximity_reward_scale_ = declare_parameter<double>("proximity_reward_scale", 0.35);
+    gripper_close_reward_scale_ = declare_parameter<double>("gripper_close_reward_scale", 0.25);
+    lift_reward_scale_ = declare_parameter<double>("lift_reward_scale", 8.0);
+    cube_lift_success_height_ = declare_parameter<double>("cube_lift_success_height", 0.05);
+    cube_initial_z_ = declare_parameter<double>("cube_initial_z", 0.90);
     max_steps_ = declare_parameter<int>("max_steps", 200);
 
     reward_publisher_ = create_publisher<std_msgs::msg::Float64>("/arm_task/reward", 10);
@@ -55,7 +60,7 @@ public:
 
     RCLCPP_INFO(
       get_logger(),
-      "Arm task evaluator started. Reward uses end-effector to target-cube distance from the 20D observation.");
+      "Arm task evaluator started. Reward combines task distance, proximity, gripper close, lift, and velocity terms.");
   }
 
 private:
@@ -72,12 +77,23 @@ private:
 
     const double task_distance = observation.data[distance_index_];
     const double velocity_norm = compute_velocity_norm(observation.data);
+    const double gripper_opening = compute_gripper_opening(observation.data);
+    const double gripper_closed = compute_gripper_closed(gripper_opening);
+    const double proximity_reward = proximity_reward_scale_ * std::exp(-2.0 * task_distance);
+    const double gripper_close_reward =
+      gripper_close_reward_scale_ * gripper_closed * std::exp(-4.0 * task_distance);
+    const double cube_lift_height = std::max(0.0, observation.data[cube_z_index_] - cube_initial_z_);
+    const double lift_reward = lift_reward_scale_ * cube_lift_height;
+    const double velocity_penalty = velocity_penalty_scale_ * velocity_norm;
 
-    const bool success = task_distance < success_threshold_;
+    const bool distance_success = task_distance < success_threshold_;
+    const bool lift_success = cube_lift_height >= cube_lift_success_height_;
+    const bool success = lift_success || distance_success;
     const bool timeout = step_count_ >= max_steps_;
     const bool done = success || timeout;
 
-    double reward = -task_distance - velocity_penalty_scale_ * velocity_norm;
+    double reward = -task_distance + proximity_reward + gripper_close_reward + lift_reward -
+      velocity_penalty;
     if (success) {
       reward += success_reward_;
     }
@@ -85,7 +101,19 @@ private:
     publish_scalar(reward_publisher_, reward);
     publish_bool(success_publisher_, success);
     publish_bool(done_publisher_, done);
-    publish_metrics(reward, task_distance, velocity_norm, success, done);
+    publish_metrics(
+      reward,
+      task_distance,
+      velocity_norm,
+      gripper_opening,
+      gripper_closed,
+      proximity_reward,
+      gripper_close_reward,
+      cube_lift_height,
+      lift_reward,
+      velocity_penalty,
+      success,
+      done);
   }
 
   static double compute_velocity_norm(const std::vector<double> & observation)
@@ -97,10 +125,27 @@ private:
     return std::sqrt(sum_squared_velocity);
   }
 
+  static double compute_gripper_opening(const std::vector<double> & observation)
+  {
+    return 0.5 * (std::abs(observation[left_finger_index_]) + std::abs(observation[right_finger_index_]));
+  }
+
+  static double compute_gripper_closed(double gripper_opening)
+  {
+    return std::clamp(1.0 - gripper_opening / max_gripper_opening_, 0.0, 1.0);
+  }
+
   void publish_metrics(
     double reward,
     double task_distance,
     double velocity_norm,
+    double gripper_opening,
+    double gripper_closed,
+    double proximity_reward,
+    double gripper_close_reward,
+    double cube_lift_height,
+    double lift_reward,
+    double velocity_penalty,
     bool success,
     bool done)
   {
@@ -109,6 +154,13 @@ private:
       reward,
       task_distance,
       velocity_norm,
+      gripper_opening,
+      gripper_closed,
+      proximity_reward,
+      gripper_close_reward,
+      cube_lift_height,
+      lift_reward,
+      velocity_penalty,
       success ? 1.0 : 0.0,
       done ? 1.0 : 0.0,
       static_cast<double>(step_count_)
@@ -140,10 +192,19 @@ private:
   }
 
   static constexpr std::size_t observation_size_ = 20;
+  static constexpr std::size_t left_finger_index_ = 3;
+  static constexpr std::size_t right_finger_index_ = 4;
+  static constexpr std::size_t cube_z_index_ = 15;
   static constexpr std::size_t distance_index_ = 19;
+  static constexpr double max_gripper_opening_ = 0.04;
   double success_threshold_;
   double velocity_penalty_scale_;
   double success_reward_;
+  double proximity_reward_scale_;
+  double gripper_close_reward_scale_;
+  double lift_reward_scale_;
+  double cube_lift_success_height_;
+  double cube_initial_z_;
   int max_steps_;
   int step_count_ = 0;
 

@@ -54,7 +54,7 @@ class ArmGazeboEnv(BaseEnv):
 
     metadata = {"render_modes": []}
 
-    def __init__(self, step_timeout: float = 2.0, settle_time: float = 0.2) -> None:
+    def __init__(self, step_timeout: float = 4.0, settle_time: float = 0.2) -> None:
         if not rclpy.ok():
             rclpy.init()
 
@@ -191,7 +191,21 @@ class ArmGazeboEnv(BaseEnv):
         info: Dict[str, Any] = {}
         if self._data.evaluation is not None:
             values = self._data.evaluation.tolist()
-            keys = ["reward", "task_distance", "velocity_norm", "success", "done", "step_count"]
+            keys = [
+                "reward",
+                "task_distance",
+                "velocity_norm",
+                "gripper_opening",
+                "gripper_closed",
+                "proximity_reward",
+                "gripper_close_reward",
+                "cube_lift_height",
+                "lift_reward",
+                "velocity_penalty",
+                "success",
+                "done",
+                "step_count",
+            ]
             info["evaluation"] = dict(zip(keys, values))
         return info
 
