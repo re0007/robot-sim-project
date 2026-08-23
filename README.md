@@ -56,6 +56,7 @@ More detail:
 - [RL pipeline notes](docs/rl_pipeline.md)
 - [Resume project description](docs/resume_project.md)
 - [Interview guide](docs/interview_guide.md)
+- [今日开发日志 2026-08-23](docs/今日开发日志_2026-08-23.md)
 - [RL training notes](rl_training/README.md)
 
 ## Environment
