@@ -155,6 +155,8 @@ ros2 service call /arm_task/reset_cube std_srvs/srv/Trigger "{}"
 
 `/arm_task/reset_cube` is provided by `cube_reset_service.py`. It calls Gazebo's `/world/pick_place_world/set_pose` service and restores `target_cube` to `(0.65, 0.0, 0.90)` with identity orientation. `ArmGazeboEnv.reset()` calls this service when it is available, then resets the arm command and evaluator state.
 
+The arm reset command uses a task-oriented home pose `[shoulder=-0.52, elbow=1.16, wrist=1.37, gripper=0.02]`, placing the approximate end effector near the table-top cube area instead of the earlier upright demo pose.
+
 ### Observation
 
 ```text
@@ -307,5 +309,6 @@ robot-sim-project/
 - The arm model is intentionally simple and has only 3 DOF plus a simple gripper.
 - The reward now includes distance, proximity, gripper-closing, lift, and velocity terms, but still does not prove true cube grasp success.
 - Episode reset restores the arm command and target cube pose, but does not yet randomize cube placement or reset every physical velocity term explicitly.
+- The controller joint command limits were widened within the URDF joint limits to support the task-oriented home pose; this is still a simple position-command interface, not a full motion planner.
 - The PPO result is a smoke test, not a trained manipulation policy.
 - Future work should replace the Python text parser with a native Gazebo Transport subscriber when Gazebo C++ development headers are available, and add contact-aware grasp success logic.

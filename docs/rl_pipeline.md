@@ -39,11 +39,13 @@ Service:
 Role:
 
 Converts a 4D normalized action into bounded joint and gripper commands.
-`/arm_task/reset` restores the commanded arm state to:
+`/arm_task/reset` restores the commanded arm state to a task-oriented home pose:
 
 ```text
-[shoulder=0.20, elbow=-0.45, wrist=0.30, gripper=0.02]
+[shoulder=-0.52, elbow=1.16, wrist=1.37, gripper=0.02]
 ```
+
+This places the approximate end effector near the table-top cube area instead of the old upright demo pose.
 
 ### `cube_reset_service`
 
@@ -230,5 +232,5 @@ rl_training/ppo_smoke_eval_output.txt
 - Replace the Python named-pose parser with a native Gazebo Transport subscriber.
 - Replace simplified end-effector estimation with TF or a more complete forward-kinematics model.
 - Add gripper contact sensing and stronger grasp/lift success conditions.
-- Improve robot home pose and joint limits for more natural task behavior.
+- Replace smoke-test joint limits with a more complete planning/control layer.
 - Add video demonstration after the visual task behavior looks more natural.

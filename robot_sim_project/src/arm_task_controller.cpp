@@ -16,8 +16,8 @@ class ArmTaskController : public rclcpp::Node
 public:
   ArmTaskController()
   : Node("arm_task_controller"),
-    arm_command_{0.20, -0.45, 0.30},
-    gripper_command_(0.02)
+    arm_command_(home_arm_command_),
+    gripper_command_(home_gripper_command_)
   {
     action_scale_ = declare_parameter<double>("action_scale", 0.035);
     gripper_action_scale_ = declare_parameter<double>("gripper_action_scale", 0.004);
@@ -73,11 +73,14 @@ private:
     }
 
     arm_command_[0] = clamp(
-      arm_command_[0] + clamp(msg.data[0], -1.0, 1.0) * action_scale_, -0.30, 1.20);
+      arm_command_[0] + clamp(msg.data[0], -1.0, 1.0) * action_scale_,
+      arm_lower_limits_[0], arm_upper_limits_[0]);
     arm_command_[1] = clamp(
-      arm_command_[1] + clamp(msg.data[1], -1.0, 1.0) * action_scale_, -1.30, 0.20);
+      arm_command_[1] + clamp(msg.data[1], -1.0, 1.0) * action_scale_,
+      arm_lower_limits_[1], arm_upper_limits_[1]);
     arm_command_[2] = clamp(
-      arm_command_[2] + clamp(msg.data[2], -1.0, 1.0) * action_scale_, -0.70, 0.90);
+      arm_command_[2] + clamp(msg.data[2], -1.0, 1.0) * action_scale_,
+      arm_lower_limits_[2], arm_upper_limits_[2]);
     gripper_command_ = clamp(
       gripper_command_ + clamp(msg.data[3], -1.0, 1.0) * gripper_action_scale_, 0.0, 0.04);
 
@@ -86,8 +89,8 @@ private:
 
   void reset_to_home()
   {
-    arm_command_ = {0.20, -0.45, 0.30};
-    gripper_command_ = 0.02;
+    arm_command_ = home_arm_command_;
+    gripper_command_ = home_gripper_command_;
     publish_commands();
   }
 
@@ -110,6 +113,11 @@ private:
   double gripper_command_;
   double action_scale_;
   double gripper_action_scale_;
+
+  inline static constexpr std::array<double, 3> home_arm_command_ = {-0.52, 1.16, 1.37};
+  inline static constexpr double home_gripper_command_ = 0.02;
+  inline static constexpr std::array<double, 3> arm_lower_limits_ = {-1.00, -1.30, -1.30};
+  inline static constexpr std::array<double, 3> arm_upper_limits_ = {1.20, 1.40, 1.40};
 
   rclcpp::Publisher<std_msgs::msg::Float64MultiArray>::SharedPtr arm_publisher_;
   rclcpp::Publisher<std_msgs::msg::Float64MultiArray>::SharedPtr gripper_publisher_;

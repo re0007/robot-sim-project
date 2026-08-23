@@ -7,61 +7,67 @@ Wrapping the env in a DummyVecEnv.
 |    time_elapsed    | 2 |
 |    total_timesteps | 8 |
 --------------------------
--------------------------------------------
-| time/                   |               |
-|    fps                  | 3             |
-|    iterations           | 2             |
-|    time_elapsed         | 4             |
-|    total_timesteps      | 16            |
-| train/                  |               |
-|    approx_kl            | 0.00020142645 |
-|    clip_fraction        | 0             |
-|    clip_range           | 0.2           |
-|    entropy_loss         | -5.68         |
-|    explained_variance   | 0.00985       |
-|    learning_rate        | 0.0003        |
-|    loss                 | 18.8          |
-|    n_updates            | 1             |
-|    policy_gradient_loss | -0.011        |
-|    std                  | 1             |
-|    value_loss           | 36.7          |
--------------------------------------------
 ------------------------------------------
 | time/                   |              |
-|    fps                  | 4            |
+|    fps                  | 3            |
+|    iterations           | 2            |
+|    time_elapsed         | 4            |
+|    total_timesteps      | 16           |
+| train/                  |              |
+|    approx_kl            | 3.374368e-05 |
+|    clip_fraction        | 0            |
+|    clip_range           | 0.2          |
+|    entropy_loss         | -5.68        |
+|    explained_variance   | 0.0294       |
+|    learning_rate        | 0.0003       |
+|    loss                 | 0.31         |
+|    n_updates            | 1            |
+|    policy_gradient_loss | 0.000955     |
+|    std                  | 0.999        |
+|    value_loss           | 0.775        |
+------------------------------------------
+------------------------------------------
+| rollout/                |              |
+|    ep_len_mean          | 17           |
+|    ep_rew_mean          | 9.51         |
+| time/                   |              |
+|    fps                  | 3            |
 |    iterations           | 3            |
-|    time_elapsed         | 5            |
+|    time_elapsed         | 6            |
 |    total_timesteps      | 24           |
 | train/                  |              |
-|    approx_kl            | 7.080287e-05 |
+|    approx_kl            | 4.582107e-06 |
 |    clip_fraction        | 0            |
 |    clip_range           | 0.2          |
 |    entropy_loss         | -5.67        |
-|    explained_variance   | 0.0079       |
+|    explained_variance   | -0.00724     |
 |    learning_rate        | 0.0003       |
-|    loss                 | 16.4         |
+|    loss                 | 0.748        |
 |    n_updates            | 2            |
-|    policy_gradient_loss | 0.00676      |
+|    policy_gradient_loss | 6.01e-06     |
 |    std                  | 0.999        |
-|    value_loss           | 37.4         |
+|    value_loss           | 1.36         |
 ------------------------------------------
 ------------------------------------------
+| rollout/                |              |
+|    ep_len_mean          | 17           |
+|    ep_rew_mean          | 9.51         |
 | time/                   |              |
-|    fps                  | 4            |
+|    fps                  | 3            |
 |    iterations           | 4            |
-|    time_elapsed         | 7            |
+|    time_elapsed         | 8            |
 |    total_timesteps      | 32           |
 | train/                  |              |
-|    approx_kl            | 9.638816e-05 |
+|    approx_kl            | 4.515052e-06 |
 |    clip_fraction        | 0            |
 |    clip_range           | 0.2          |
 |    entropy_loss         | -5.67        |
-|    explained_variance   | 0.00901      |
+|    explained_variance   | 0.00565      |
 |    learning_rate        | 0.0003       |
-|    loss                 | 21.4         |
+|    loss                 | 0.07         |
 |    n_updates            | 3            |
-|    policy_gradient_loss | -0.000331    |
+|    policy_gradient_loss | 8.58e-05     |
 |    std                  | 0.999        |
-|    value_loss           | 36.4         |
+|    value_loss           | 3.23         |
 ------------------------------------------
 saved_model=rl_training/models/ppo_arm_task_smoke.zip

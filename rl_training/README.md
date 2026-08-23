@@ -54,6 +54,7 @@ Expected result:
 
 - `reset()` returns a 20-dimensional observation with joint state, approximate end-effector position, target cube position, end-effector-to-cube vector, and distance.
 - `reset()` calls `/arm_task/reset_cube` when available, then resets the arm command and evaluator state.
+- The reset arm pose is task-oriented, so the approximate end-effector-to-cube distance should be much smaller than the old upright demo pose.
 - Each `step(action)` publishes a 4-dimensional action.
 - Each step returns observation, reward, terminated, truncated, and info.
 - `info["evaluation"]` includes distance, gripper, lift, velocity, success, done, and step-count metrics.
