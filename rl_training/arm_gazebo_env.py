@@ -178,7 +178,8 @@ class ArmGazeboEnv(BaseEnv):
         *,
         required: bool,
     ) -> None:
-        if not client.wait_for_service(timeout_sec=0.5):
+        wait_timeout = self.step_timeout if required else 0.5
+        if not client.wait_for_service(timeout_sec=wait_timeout):
             if required:
                 raise RuntimeError(f"Service not available: {service_name}")
             self.node.get_logger().warning(

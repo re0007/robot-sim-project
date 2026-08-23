@@ -93,7 +93,7 @@ source install/setup.bash
 ros2 launch robot_sim_project gazebo.launch.py
 ```
 
-The launch file starts `pick_place_world.sdf`, which includes `ground_plane`, `task_table`, `target_cube`, and `robot_arm`. It also starts `gazebo_named_pose_publisher.py` for named Gazebo entity pose feedback and starts `arm_task_controller` after the ros2_control controllers are loaded, so the arm receives a stable home-pose command as soon as Gazebo is ready.
+The launch file starts `pick_place_world.sdf`, which includes `ground_plane`, `task_table`, `target_cube`, and `robot_arm`. It also starts `gazebo_named_pose_publisher.py` for named Gazebo entity pose feedback, `cube_reset_service.py` for deterministic cube resets, and starts `arm_task_controller`, `arm_observation_publisher`, and `arm_task_evaluator` after the ros2_control controllers are loaded. This makes the Gazebo task scene and the Python RL environment usable from a single launch command.
 
 VMware note: the launch file sets `LIBGL_ALWAYS_SOFTWARE=1` for Gazebo rendering compatibility.
 
@@ -153,9 +153,13 @@ ros2 service call /arm_task/reset std_srvs/srv/Trigger "{}"
 ros2 service call /arm_task/reset_cube std_srvs/srv/Trigger "{}"
 ```
 
-`/arm_task/reset_cube` is provided by `cube_reset_service.py`. It calls Gazebo's `/world/pick_place_world/set_pose` service and restores `target_cube` to `(0.65, 0.0, 0.90)` with identity orientation. `ArmGazeboEnv.reset()` calls this service when it is available, then resets the arm command and evaluator state.
+`/arm_task/reset_cube` is provided by `cube_reset_service.py`. It calls Gazebo's `/world/pick_place_world/set_pose` service and restores `target_cube` to `(0.65, 0.0, 1.00)` with identity orientation. `ArmGazeboEnv.reset()` calls this service when it is available, then resets the arm command and evaluator state.
 
-The arm reset command uses a task-oriented home pose `[shoulder=-0.52, elbow=1.16, wrist=1.37, gripper=0.02]`, placing the approximate end effector near the table-top cube area instead of the earlier upright demo pose.
+The task table surface is set near `z=0.96`, and the cube center is set to `z=1.00`. The gripper finger origins are narrowed so the open fingers can surround the 8 cm cube while the closed fingers can make physical contact.
+
+The controller resets the gripper to the fully open `0.04` command and uses a larger gripper action scale, so the scripted demo visibly transitions from open fingers to a close command during the grasp phase.
+
+The arm reset command uses a task-oriented home pose `[shoulder=-0.52, elbow=1.16, wrist=1.37, gripper=0.04]`, placing the approximate end effector near the table-top cube area with the gripper open instead of the earlier upright demo pose.
 
 ### Observation
 
@@ -248,15 +252,23 @@ Sample output:
 rl_training/random_policy_sample_output.txt
 ```
 
-## Run Scripted Approach Demo
+## Run Scripted Grasp Demo
 
-This deterministic demo is a visual sanity check, not a learned policy. It resets the episode, takes a few conservative approach actions, then closes the gripper while printing reward/evaluation metrics.
+This deterministic demo is a visual sanity check, not a learned policy. It resets the episode to a pre-grasp pose, holds alignment with the cube, then closes the gripper while printing reward/evaluation metrics.
 
 ```bash
 cd ~/robot_ws/src/robot-sim-project
 source /opt/ros/lyrical/setup.bash
 source ~/robot_ws/install/setup.bash
 python3 rl_training/scripted_grasp_demo.py
+```
+
+The default per-action wait is `0.5` seconds so the motion is easier to see in a recording.
+
+Use the older retreat-and-approach arc with:
+
+```bash
+python3 rl_training/scripted_grasp_demo.py --profile wide
 ```
 
 Sample output:
@@ -325,8 +337,8 @@ robot-sim-project/
 ## Current Limitations
 
 - The arm model is intentionally simple and has only 3 DOF plus a simple gripper.
-- The reward now includes distance, proximity, gripper-closing, lift, and velocity terms, but still does not prove true cube grasp success.
+- The reward now includes distance, proximity, gripper-closing, lift, and velocity terms. The success flag requires either lift or a grasp-like condition: close enough to the cube with a mostly closed gripper.
 - Episode reset restores the arm command and target cube pose, but does not yet randomize cube placement or reset every physical velocity term explicitly.
 - The controller joint command limits were widened within the URDF joint limits to support the task-oriented home pose; this is still a simple position-command interface, not a full motion planner.
 - The PPO result is a smoke test, not a trained manipulation policy.
-- Future work should replace the Python text parser with a native Gazebo Transport subscriber when Gazebo C++ development headers are available, and add contact-aware grasp success logic.
+- Future work should replace the Python text parser with a native Gazebo Transport subscriber when Gazebo C++ development headers are available, and add true contact-aware grasp success logic.

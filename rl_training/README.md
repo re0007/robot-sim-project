@@ -8,7 +8,7 @@ The current stage includes:
 
 - a Gymnasium-compatible environment wrapper
 - a random-policy smoke test
-- a deterministic scripted approach-and-close demo
+- a deterministic scripted grasp demo
 - a short PPO smoke-test trainer
 - a saved smoke-test PPO model
 
@@ -33,14 +33,7 @@ source install/setup.bash
 ros2 launch robot_sim_project gazebo.launch.py
 ```
 
-`gazebo.launch.py` starts `arm_task_controller` and `cube_reset_service.py` automatically. Start the observation and evaluator nodes in separate terminals or background processes:
-
-```bash
-cd ~/robot_ws
-source install/setup.bash
-ros2 run robot_sim_project arm_observation_publisher
-ros2 run robot_sim_project arm_task_evaluator
-```
+`gazebo.launch.py` starts the task world, controller stack, cube reset service, observation publisher, and evaluator automatically. After the launch finishes loading controllers, the Python environment can call `reset()` and `step()` directly.
 
 ## Random Policy Smoke Test
 
@@ -60,7 +53,7 @@ Expected result:
 - Each step returns observation, reward, terminated, truncated, and info.
 - `info["evaluation"]` includes distance, gripper, lift, velocity, success, done, and step-count metrics.
 
-## Scripted Approach Demo
+## Scripted Grasp Demo
 
 ```bash
 cd ~/robot_ws/src/robot-sim-project
@@ -72,8 +65,16 @@ python3 rl_training/scripted_grasp_demo.py
 Expected result:
 
 - The script resets the episode through the same environment wrapper.
-- It takes a few conservative approach actions, then closes the gripper.
+- The default `pinch` profile holds the reset pre-grasp alignment, then closes the gripper.
+- The reset pose opens the gripper to the full `0.04` command, so the close phase is visually distinct from the approach phase.
+- The default per-action wait is `0.5` seconds so the motion is easier to see in a screen recording.
 - Each printed step includes action, reward, task distance, gripper opening / closed ratio, success, and done.
+
+Use the older retreat-and-approach arc with:
+
+```bash
+python3 rl_training/scripted_grasp_demo.py --profile wide
+```
 
 Generated artifact:
 

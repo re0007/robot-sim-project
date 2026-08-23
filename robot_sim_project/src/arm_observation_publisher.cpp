@@ -157,7 +157,7 @@ private:
   static constexpr double link3_length_ = 0.45;
   static constexpr double gripper_tip_length_ = 0.25;
   bool has_live_cube_pose_ = false;
-  Point3 target_cube_position_ = {0.65, 0.0, 0.90};
+  Point3 target_cube_position_ = {0.65, 0.0, 1.00};
 
   rclcpp::Publisher<std_msgs::msg::Float64MultiArray>::SharedPtr observation_publisher_;
   rclcpp::Subscription<sensor_msgs::msg::JointState>::SharedPtr joint_state_subscription_;

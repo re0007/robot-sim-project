@@ -18,14 +18,15 @@ public:
   ArmTaskEvaluator()
   : Node("arm_task_evaluator")
   {
-    success_threshold_ = declare_parameter<double>("success_threshold", 0.08);
     velocity_penalty_scale_ = declare_parameter<double>("velocity_penalty_scale", 0.01);
     success_reward_ = declare_parameter<double>("success_reward", 5.0);
     proximity_reward_scale_ = declare_parameter<double>("proximity_reward_scale", 0.35);
     gripper_close_reward_scale_ = declare_parameter<double>("gripper_close_reward_scale", 0.25);
     lift_reward_scale_ = declare_parameter<double>("lift_reward_scale", 8.0);
     cube_lift_success_height_ = declare_parameter<double>("cube_lift_success_height", 0.05);
-    cube_initial_z_ = declare_parameter<double>("cube_initial_z", 0.90);
+    grasp_success_distance_ = declare_parameter<double>("grasp_success_distance", 0.11);
+    grasp_success_closed_ = declare_parameter<double>("grasp_success_closed", 0.75);
+    cube_initial_z_ = declare_parameter<double>("cube_initial_z", 1.00);
     max_steps_ = declare_parameter<int>("max_steps", 200);
 
     reward_publisher_ = create_publisher<std_msgs::msg::Float64>("/arm_task/reward", 10);
@@ -60,7 +61,7 @@ public:
 
     RCLCPP_INFO(
       get_logger(),
-      "Arm task evaluator started. Reward combines task distance, proximity, gripper close, lift, and velocity terms.");
+      "Arm task evaluator started. Reward combines task distance, proximity, gripper close, lift, and velocity terms. Success requires grasp-like close or lift.");
   }
 
 private:
@@ -86,9 +87,10 @@ private:
     const double lift_reward = lift_reward_scale_ * cube_lift_height;
     const double velocity_penalty = velocity_penalty_scale_ * velocity_norm;
 
-    const bool distance_success = task_distance < success_threshold_;
+    const bool grasp_success =
+      task_distance < grasp_success_distance_ && gripper_closed >= grasp_success_closed_;
     const bool lift_success = cube_lift_height >= cube_lift_success_height_;
-    const bool success = lift_success || distance_success;
+    const bool success = lift_success || grasp_success;
     const bool timeout = step_count_ >= max_steps_;
     const bool done = success || timeout;
 
@@ -197,13 +199,14 @@ private:
   static constexpr std::size_t cube_z_index_ = 15;
   static constexpr std::size_t distance_index_ = 19;
   static constexpr double max_gripper_opening_ = 0.04;
-  double success_threshold_;
   double velocity_penalty_scale_;
   double success_reward_;
   double proximity_reward_scale_;
   double gripper_close_reward_scale_;
   double lift_reward_scale_;
   double cube_lift_success_height_;
+  double grasp_success_distance_;
+  double grasp_success_closed_;
   double cube_initial_z_;
   int max_steps_;
   int step_count_ = 0;

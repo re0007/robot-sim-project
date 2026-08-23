@@ -42,7 +42,7 @@ Converts a 4D normalized action into bounded joint and gripper commands.
 `/arm_task/reset` restores the commanded arm state to a task-oriented home pose:
 
 ```text
-[shoulder=-0.52, elbow=1.16, wrist=1.37, gripper=0.02]
+[shoulder=-0.52, elbow=1.16, wrist=1.37, gripper=0.04]
 ```
 
 This places the approximate end effector near the table-top cube area instead of the old upright demo pose.
@@ -60,7 +60,7 @@ Role:
 Restores `target_cube` to the default Gazebo pose at the start of an episode:
 
 ```text
-[x=0.65, y=0.0, z=0.90, orientation=identity]
+[x=0.65, y=0.0, z=1.00, orientation=identity]
 ```
 
 Implementation:
@@ -113,7 +113,7 @@ Service:
 
 Role:
 
-Computes reward/done using task-space distance, gripper state, cube lift height, and velocity from the 20D observation. It counts episode steps from received actions, not from high-frequency observations.
+Computes reward/done using task-space distance, gripper state, cube lift height, and velocity from the 20D observation. It counts episode steps from received actions, not from high-frequency observations. `success` is true when the cube is lifted or when the end effector is close enough to the cube with the gripper mostly closed.
 
 Current reward:
 
@@ -176,7 +176,7 @@ Then reads:
 /arm_task/evaluation
 ```
 
-## Scripted Approach Demo
+## Scripted Grasp Demo
 
 File:
 
@@ -186,13 +186,15 @@ rl_training/scripted_grasp_demo.py
 
 Role:
 
-Runs a deterministic sequence through the same `ArmGazeboEnv` wrapper:
+Runs a deterministic sequence through the same `ArmGazeboEnv` wrapper. The default `pinch` profile is a grasp-first visual sanity check:
 
 ```text
-reset -> approach actions -> close gripper actions -> hold
+reset pre-grasp pose -> hold alignment -> close gripper actions -> hold
 ```
 
-The script prints per-step action, reward, task distance, gripper opening / closed ratio, success, and done. This is intended as a repeatable visual sanity check before recording a stronger demo video; it is not a trained policy.
+The older wider approach arc is still available with `--profile wide`. The script prints per-step action, reward, task distance, gripper opening / closed ratio, success, and done. This is intended as a repeatable visual sanity check before recording a stronger demo video; it is not a trained policy.
+
+The script defaults to `--settle-time 0.5` so the motion is slower and easier to see in screen recordings.
 
 Saved sample output:
 
@@ -240,13 +242,13 @@ rl_training/ppo_smoke_eval_output.txt
 - The target cube position is parsed from Gazebo's live world pose topic by entity name.
 - The target cube can be reset to a deterministic Gazebo pose at the start of an episode.
 - Python can call ROS services/topics and provide Gymnasium-style `reset()` / `step(action)`.
-- A deterministic scripted demo can reuse the same environment interface to show approach and gripper-close behavior.
+- A deterministic scripted demo can reuse the same environment interface to show pre-grasp alignment and gripper-close behavior.
 - Stable-Baselines3 PPO can run against the environment.
 - A model can be saved and loaded for evaluation.
 
 ## What It Does Not Prove Yet
 
-- It does not prove successful object grasping.
+- It does not yet use true contact sensors, so grasp success is still an engineered proximity-plus-closure signal.
 - The current named-pose bridge uses a Python text parser around `gz topic -e` because Gazebo Transport C++ development headers are not installed in the VM.
 - The end-effector position is approximate forward kinematics, not a full TF-based or Gazebo-derived pose.
 - It does not solve full embodied manipulation.

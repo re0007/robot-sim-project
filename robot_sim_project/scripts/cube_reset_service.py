@@ -23,7 +23,7 @@ class CubeResetService(Node):
         self.cube_name = self.declare_parameter("cube_name", "target_cube").value
         self.cube_x = float(self.declare_parameter("cube_x", 0.65).value)
         self.cube_y = float(self.declare_parameter("cube_y", 0.0).value)
-        self.cube_z = float(self.declare_parameter("cube_z", 0.90).value)
+        self.cube_z = float(self.declare_parameter("cube_z", 1.00).value)
         self.timeout_ms = int(self.declare_parameter("timeout_ms", 2000).value)
 
         self.service = self.create_service(

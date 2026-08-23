@@ -20,7 +20,7 @@ public:
     gripper_command_(home_gripper_command_)
   {
     action_scale_ = declare_parameter<double>("action_scale", 0.035);
-    gripper_action_scale_ = declare_parameter<double>("gripper_action_scale", 0.004);
+    gripper_action_scale_ = declare_parameter<double>("gripper_action_scale", 0.008);
 
     arm_publisher_ = create_publisher<std_msgs::msg::Float64MultiArray>(
       "/arm_position_controller/commands", 10);
@@ -115,7 +115,7 @@ private:
   double gripper_action_scale_;
 
   inline static constexpr std::array<double, 3> home_arm_command_ = {-0.52, 1.16, 1.37};
-  inline static constexpr double home_gripper_command_ = 0.02;
+  inline static constexpr double home_gripper_command_ = 0.04;
   inline static constexpr std::array<double, 3> arm_lower_limits_ = {-1.00, -1.30, -1.30};
   inline static constexpr std::array<double, 3> arm_upper_limits_ = {1.20, 1.40, 1.40};
 
