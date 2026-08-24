@@ -44,6 +44,37 @@ def generate_launch_description():
         output="screen",
     )
 
+    color_sorting_scene_reset_service = Node(
+        package="robot_sim_project",
+        executable="color_sorting_scene_reset_service.py",
+        output="screen",
+    )
+
+    color_camera_bridge = Node(
+        package="ros_gz_image",
+        executable="image_bridge",
+        arguments=["/sorting_camera/image"],
+        output="screen",
+    )
+
+    color_block_detector = Node(
+        package="robot_sim_project",
+        executable="color_block_detector.py",
+        output="screen",
+    )
+
+    sorting_task_manager = Node(
+        package="robot_sim_project",
+        executable="sorting_task_manager.py",
+        output="screen",
+    )
+
+    grasp_constraint_node = Node(
+        package="robot_sim_project",
+        executable="grasp_constraint_node.py",
+        output="screen",
+    )
+
     spawn_entity = Node(
         package="ros_gz_sim",
         executable="create",
@@ -129,6 +160,11 @@ def generate_launch_description():
                 arm_task_controller,
                 arm_observation_publisher,
                 arm_task_evaluator,
+                color_sorting_scene_reset_service,
+                color_camera_bridge,
+                color_block_detector,
+                sorting_task_manager,
+                grasp_constraint_node,
             ],
         )
     )

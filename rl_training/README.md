@@ -7,6 +7,7 @@ This folder contains the Python-side reinforcement learning wrapper for the ROS 
 The current stage includes:
 
 - a Gymnasium-compatible environment wrapper
+- a color-sorting Gymnasium-compatible environment wrapper
 - a random-policy smoke test
 - a deterministic scripted grasp demo
 - a deterministic scripted-demo evaluation report
@@ -165,3 +166,16 @@ rl_training/ppo_smoke_eval_output.txt
 ```
 
 This is a pipeline validation run, not a converged policy.
+
+## Color Sorting Framework Smoke Demo
+
+Run after Gazebo is open:
+
+```bash
+cd ~/robot_ws/src/robot-sim-project
+source /opt/ros/lyrical/setup.bash
+source ~/robot_ws/install/setup.bash
+python3 rl_training/scripted_color_sort_demo.py
+```
+
+`ColorSortingGazeboEnv` keeps the same 4D action as `ArmGazeboEnv`, then extends observation with the active color target, target basket, color one-hot, task-stage one-hot, task vectors, and completion flags. This is the first framework pass for red / blue / green cube sorting; it is not yet a trained high-speed policy.

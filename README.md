@@ -2,7 +2,7 @@
 
 ROS 2 C++ robotic arm simulation project with Gazebo, ros2_control, and a minimal reinforcement-learning pipeline.
 
-This project started as a ROS 2 C++ robot-arm simulation and has been extended into a small embodied-AI / RL engineering prototype. It includes a 3-DOF arm with a simple gripper, a Gazebo table-and-cube task scene, ROS 2 task interfaces for action / reset / observation / reward / done, a Python Gymnasium-style environment wrapper, and a Stable-Baselines3 PPO smoke test.
+This project started as a ROS 2 C++ robot-arm simulation and has been extended into a small embodied-AI / RL engineering prototype. It includes a 3-DOF arm with a simple gripper, a Gazebo table-and-cube task scene, a first-pass RGB color-sorting scene with red / blue / green cubes and baskets, ROS 2 task interfaces for action / reset / observation / reward / done, Python Gymnasium-style environment wrappers, and a Stable-Baselines3 PPO smoke test.
 
 > Current RL status: the PPO run is a pipeline validation smoke test, not a converged grasping policy.
 
@@ -22,8 +22,10 @@ This demo shows the robot arm starting from the task reset pose, closing the gri
 - Modeled a 3-DOF robotic arm and simple gripper using URDF/Xacro, including visual, collision, inertial, and ros2_control configuration.
 - Integrated Gazebo Sim, gz_ros2_control, joint state broadcaster, arm position controller, and gripper position controller.
 - Added a Gazebo task scene with `task_table` and `target_cube` as the base for manipulation/RL experiments.
+- Added a first-pass color sorting scene with red / blue / green cubes, matching baskets, a top-down RGB camera, and OpenCV HSV color detection.
 - Implemented ROS 2 task interfaces for action, arm reset, cube reset, observation, reward, done, success, and evaluation metrics.
 - Wrapped the ROS task interfaces in a Python Gymnasium-style environment with `reset()` and `step(action)`.
+- Added a color-sorting task manager and engineering grasp constraint node for framework-level sorting demos.
 - Added a deterministic scripted-demo evaluation report for repeatable pinch and lift-hold checks.
 - Ran a Stable-Baselines3 PPO smoke test using CPU PyTorch and saved the model/output artifacts.
 - Documented build, launch, debugging, RL pipeline, and resume-facing project descriptions.
@@ -57,6 +59,7 @@ More detail:
 - [Resume project description](docs/resume_project.md)
 - [Interview guide](docs/interview_guide.md)
 - [今日开发日志 2026-08-23](docs/今日开发日志_2026-08-23.md)
+- [三色视觉分拣阶段记录](docs/三色视觉分拣阶段记录.md)
 - [RL training notes](rl_training/README.md)
 
 ## Environment
@@ -94,6 +97,8 @@ ros2 launch robot_sim_project gazebo.launch.py
 ```
 
 The launch file starts `pick_place_world.sdf`, which includes `ground_plane`, `task_table`, `target_cube`, and `robot_arm`. It also starts `gazebo_named_pose_publisher.py` for named Gazebo entity pose feedback, `cube_reset_service.py` for deterministic cube resets, and starts `arm_task_controller`, `arm_observation_publisher`, and `arm_task_evaluator` after the ros2_control controllers are loaded. This makes the Gazebo task scene and the Python RL environment usable from a single launch command.
+
+The same launch also starts the first-pass color sorting framework: a Gazebo RGB camera bridge, `color_block_detector.py`, `sorting_task_manager.py`, `grasp_constraint_node.py`, and `/color_sorting/reset_scene` for resetting the red / blue / green cubes.
 
 VMware note: the launch file sets `LIBGL_ALWAYS_SOFTWARE=1` for Gazebo rendering compatibility.
 
@@ -336,6 +341,19 @@ rl_training/ppo_smoke_train_output.txt
 rl_training/ppo_smoke_eval_output.txt
 ```
 
+## Run Color Sorting Framework Smoke Demo
+
+Start Gazebo first, then run:
+
+```bash
+cd ~/robot_ws/src/robot-sim-project
+source /opt/ros/lyrical/setup.bash
+source ~/robot_ws/install/setup.bash
+python3 rl_training/scripted_color_sort_demo.py
+```
+
+This scripted smoke demo uses `ColorSortingGazeboEnv` and the new `/color_sorting/*` topics to exercise the red / blue / green sorting framework. The first version uses HSV color detection and an engineering Gazebo pose constraint for attach/release. It proves the perception-task-control-RL framework, not final contact-physical grasping.
+
 ## Project Structure
 
 ```text
@@ -348,9 +366,11 @@ robot-sim-project/
 │   └── rl_pipeline.md
 ├── rl_training/
 │   ├── arm_gazebo_env.py
+│   ├── color_sorting_gazebo_env.py
 │   ├── evaluate_policy.py
 │   ├── evaluate_scripted_demo.py
 │   ├── random_policy_test.py
+│   ├── scripted_color_sort_demo.py
 │   ├── scripted_demo_eval_report.md
 │   ├── scripted_demo_eval_report.json
 │   ├── scripted_grasp_demo.py

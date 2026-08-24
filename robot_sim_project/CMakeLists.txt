@@ -41,8 +41,12 @@ install(TARGETS
 )
 
 install(PROGRAMS
+  scripts/color_block_detector.py
+  scripts/color_sorting_scene_reset_service.py
   scripts/cube_reset_service.py
+  scripts/grasp_constraint_node.py
   scripts/gazebo_named_pose_publisher.py
+  scripts/sorting_task_manager.py
   DESTINATION lib/${PROJECT_NAME}
 )
 

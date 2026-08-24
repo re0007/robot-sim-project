@@ -12,6 +12,8 @@ Python policy -> ROS action -> Gazebo control -> observation -> reward/done -> P
 
 The current goal is not to train a strong grasping policy yet. The goal is to prove that the engineering interfaces are connected and reproducible.
 
+The next framework target is color sorting: use a Gazebo RGB camera and OpenCV HSV detection to identify red / blue / green cubes, then route each cube to the matching basket while preserving a Gymnasium-style low-level action interface for local RL control.
+
 ## ROS 2 Nodes
 
 ### `arm_task_controller`
@@ -176,6 +178,35 @@ Then reads:
 /arm_task/evaluation
 ```
 
+## Color Sorting Framework
+
+Files:
+
+```text
+robot_sim_project/scripts/color_block_detector.py
+robot_sim_project/scripts/sorting_task_manager.py
+robot_sim_project/scripts/grasp_constraint_node.py
+robot_sim_project/scripts/color_sorting_scene_reset_service.py
+rl_training/color_sorting_gazebo_env.py
+rl_training/scripted_color_sort_demo.py
+```
+
+Role:
+
+Adds a first-pass embodied-AI sorting stack on top of the existing arm task. Gazebo provides red / blue / green cubes, matching baskets, and a top-down RGB camera. `ros_gz_image` bridges the camera to ROS, `color_block_detector.py` publishes HSV-based detections, `sorting_task_manager.py` publishes the active color target and task stage, and `grasp_constraint_node.py` provides an explicit engineering attach/release constraint.
+
+Color sorting topics:
+
+```text
+/color_sorting/detections
+/color_sorting/detections_json
+/color_sorting/active_target
+/color_sorting/state
+/color_sorting/grasp_constraint_state
+```
+
+`ColorSortingGazeboEnv` composes a 46D observation from the original 20D arm observation plus block pose, basket pose, color one-hot, stage one-hot, task vectors, and completed flags. Actions remain the same 4D `/arm_task/action` command.
+
 ## Scripted Grasp Demo
 
 File:
@@ -283,6 +314,7 @@ rl_training/ppo_smoke_eval_output.txt
 - Python can call ROS services/topics and provide Gymnasium-style `reset()` / `step(action)`.
 - A deterministic scripted demo can reuse the same environment interface to show pre-grasp alignment, gripper-close behavior, and assisted lift-and-hold visualization.
 - Scripted demos can now be evaluated into committed Markdown/JSON reports instead of relying only on screen recordings.
+- The project now has a first-pass perception-task-control framework for color sorting with RGB camera detection and active target publication.
 - Stable-Baselines3 PPO can run against the environment.
 - A model can be saved and loaded for evaluation.
 
@@ -290,6 +322,7 @@ rl_training/ppo_smoke_eval_output.txt
 
 - It does not yet use true contact sensors, so grasp success is still an engineered proximity-plus-closure signal.
 - The lift-and-hold demo uses assisted Gazebo pose updates rather than contact physics.
+- The color sorting grasp constraint is also an engineering pose constraint, not a physical fixed joint or contact-sensor grasp.
 - The lift-and-hold demo pauses Gazebo at the final frame; the next run unpauses it automatically.
 - The current named-pose bridge uses a Python text parser around `gz topic -e` because Gazebo Transport C++ development headers are not installed in the VM.
 - The end-effector position is approximate forward kinematics, not a full TF-based or Gazebo-derived pose.
