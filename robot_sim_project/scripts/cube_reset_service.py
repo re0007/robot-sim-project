@@ -85,7 +85,7 @@ class CubeResetService(Node):
         if result.returncode == 0 and "data: true" in output:
             return True, f"Reset {self.cube_name} pose through {service_name}"
 
-        self.get_logger().warn(
+        self.get_logger().warning(
             "Gazebo cube reset failed with return code %s: %s",
             result.returncode,
             output.strip(),

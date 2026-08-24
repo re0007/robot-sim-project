@@ -40,9 +40,11 @@ class GraspConstraintNode(Node):
         self.release_hover_seconds = float(
             self.declare_parameter("release_hover_seconds", 0.55).value)
         self.release_drop_seconds = float(
-            self.declare_parameter("release_drop_seconds", 0.35).value)
+            self.declare_parameter("release_drop_seconds", 0.75).value)
         self.pinch_tip_backoff = float(self.declare_parameter("pinch_tip_backoff", 0.10).value)
         self.pinch_z_bias = float(self.declare_parameter("pinch_z_bias", 0.015).value)
+        self.pinch_blend_seconds = float(
+            self.declare_parameter("pinch_blend_seconds", 0.35).value)
 
         self.observation: Optional[List[float]] = None
         self.active_target: Optional[List[float]] = None
@@ -53,6 +55,8 @@ class GraspConstraintNode(Node):
         self.move_start_time: Optional[float] = None
         self.move_start_pose: Optional[Tuple[float, float, float]] = None
         self.release_start_time: Optional[float] = None
+        self.attach_start_pose: Optional[Tuple[float, float, float]] = None
+        self.pinch_y = 0.0
         self.constraint_phase = "idle"
 
         self.observation_sub = self.create_subscription(
@@ -78,7 +82,11 @@ class GraspConstraintNode(Node):
         stage = int(self.active_target[7])
         model = MODEL_BY_ID.get(color_id)
         if model is None:
+            if self.attached_model is not None:
+                self._clear_attachment("target_cleared")
             return
+        if self.attached_model is not None and self.attached_model != model:
+            self._clear_attachment("active_target_changed")
 
         if self.attached_model is None and self._should_attach(model, stage):
             self._attach(model)
@@ -107,6 +115,8 @@ class GraspConstraintNode(Node):
         self.move_start_time = None
         self.move_start_pose = None
         self.release_start_time = None
+        self.attach_start_pose = tuple(self.active_target[1:4]) if self.active_target else None
+        self.pinch_y = float(self.active_target[2]) if self.active_target else 0.0
         self.constraint_phase = "pinched_hold"
         self.get_logger().info(f"Attached {model} for assisted visual pinch hold")
 
@@ -119,6 +129,8 @@ class GraspConstraintNode(Node):
         self.move_start_time = None
         self.move_start_pose = None
         self.release_start_time = None
+        self.attach_start_pose = None
+        self.pinch_y = 0.0
         self.constraint_phase = "idle"
 
     def _hold_attached(self, stage: int) -> None:
@@ -132,7 +144,7 @@ class GraspConstraintNode(Node):
         if stage >= STAGE["move_to_basket"]:
             pose = self._move_to_basket_pose(now)
         else:
-            pose = self._pinch_pose()
+            pose = self._pinch_pose(now)
             if now - self.attach_time < self.pinch_hold_seconds:
                 self.constraint_phase = "pinched_hold"
             else:
@@ -162,33 +174,38 @@ class GraspConstraintNode(Node):
             self.constraint_phase = "release_drop"
             pose = self._lerp_pose(hover, drop, self._smooth_step(alpha))
         else:
-            self.constraint_phase = "released"
+            self.constraint_phase = "released_hold"
             pose = drop
 
         self.last_pose = pose
         self._set_pose(self.attached_model, pose)
-        if self.constraint_phase == "released":
-            self._clear_attachment("released_into_basket")
 
-    def _pinch_pose(self) -> Tuple[float, float, float]:
+    def _raw_pinch_pose(self) -> Tuple[float, float, float]:
         ee = self._ee()
         direction_x, direction_z = self._tool_direction()
         return (
             ee[0] - self.pinch_tip_backoff * direction_x,
-            0.0,
+            self.pinch_y,
             ee[2] - self.pinch_tip_backoff * direction_z + self.pinch_z_bias,
         )
 
+    def _pinch_pose(self, now: float) -> Tuple[float, float, float]:
+        target = self._raw_pinch_pose()
+        if self.attach_start_pose is None or self.attach_time <= 0.0:
+            return target
+        alpha = min(1.0, max(0.0, (now - self.attach_time) / max(0.001, self.pinch_blend_seconds)))
+        return self._lerp_pose(self.attach_start_pose, target, self._smooth_step(alpha))
+
     def _move_to_basket_pose(self, now: float) -> Tuple[float, float, float]:
         if self.active_target is None:
-            return self.last_pose if self.last_pose is not None else self._pinch_pose()
+            return self.last_pose if self.last_pose is not None else self._pinch_pose(now)
         if self.move_start_time is None:
             self.move_start_time = now
-            self.move_start_pose = self.last_pose if self.last_pose is not None else self._pinch_pose()
+            self.move_start_pose = self.last_pose if self.last_pose is not None else self._pinch_pose(now)
 
         basket = self.active_target[4:7]
         target = (basket[0], basket[1], max(1.16, basket[2] + 0.12))
-        start = self.move_start_pose if self.move_start_pose is not None else self._pinch_pose()
+        start = self.move_start_pose if self.move_start_pose is not None else self._pinch_pose(now)
         alpha = min(1.0, max(0.0, (now - self.move_start_time) / max(0.001, self.move_duration)))
         self.constraint_phase = "carry_to_basket"
         return self._lerp_pose(start, target, self._smooth_step(alpha))

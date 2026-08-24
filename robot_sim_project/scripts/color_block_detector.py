@@ -42,7 +42,7 @@ class ColorBlockDetector(Node):
         try:
             image = self.bridge.imgmsg_to_cv2(msg, desired_encoding="bgr8")
         except Exception as exc:
-            self.get_logger().warn(f"Failed to convert image: {exc}")
+            self.get_logger().warning(f"Failed to convert image: {exc}")
             return
 
         detections = self._detect(image)

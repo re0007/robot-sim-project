@@ -28,14 +28,14 @@ STAGES = {
     "done": 8,
 }
 DEFAULT_BLOCKS = {
-    "red": (0.62, -0.14, 1.00),
+    "red": (0.62, -0.18, 1.00),
     "blue": (0.62, 0.00, 1.00),
-    "green": (0.62, 0.14, 1.00),
+    "green": (0.62, 0.18, 1.00),
 }
 BASKETS = {
-    "red": (1.08, -0.22, 1.05),
-    "blue": (1.08, 0.00, 1.05),
-    "green": (1.08, 0.22, 1.05),
+    "red": (1.08, 0.22, 1.05),
+    "blue": (1.08, -0.22, 1.05),
+    "green": (1.08, 0.00, 1.05),
 }
 
 
@@ -63,7 +63,7 @@ class SortingTaskManager(Node):
         self.move_hold_seconds = float(
             self.declare_parameter("move_hold_seconds", 2.05).value)
         self.release_hold_seconds = float(
-            self.declare_parameter("release_hold_seconds", 0.90).value)
+            self.declare_parameter("release_hold_seconds", 1.60).value)
         self.verify_hold_seconds = float(
             self.declare_parameter("verify_hold_seconds", 0.70).value)
 

@@ -12,9 +12,9 @@ from std_srvs.srv import Trigger
 
 
 DEFAULT_CUBE_POSES: Dict[str, Tuple[float, float, float]] = {
-    "target_cube": (0.62, -0.14, 1.00),
+    "target_cube": (0.62, -0.18, 1.00),
     "target_cube_blue": (0.62, 0.00, 1.00),
-    "target_cube_green": (0.62, 0.14, 1.00),
+    "target_cube_green": (0.62, 0.18, 1.00),
 }
 
 
@@ -66,7 +66,7 @@ class ColorSortingSceneResetService(Node):
         output = (result.stdout or "") + (result.stderr or "")
         ok = result.returncode == 0 and "data: true" in output
         if not ok:
-            self.get_logger().warn(f"Failed to reset {model_name}: {output.strip()}")
+            self.get_logger().warning(f"Failed to reset {model_name}: {output.strip()}")
         return ok
 
 

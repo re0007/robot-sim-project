@@ -195,7 +195,7 @@
 
     <model name="red_basket">
       <static>true</static>
-      <pose>1.08 -0.22 0.99 0 0 0</pose>
+      <pose>1.08 0.22 0.99 0 0 0</pose>
       <link name="basket_link">
         <visual name="base_visual">
           <geometry>
@@ -220,7 +220,7 @@
 
     <model name="blue_basket">
       <static>true</static>
-      <pose>1.08 0 0.99 0 0 0</pose>
+      <pose>1.08 -0.22 0.99 0 0 0</pose>
       <link name="basket_link">
         <visual name="base_visual">
           <geometry>
@@ -245,7 +245,7 @@
 
     <model name="green_basket">
       <static>true</static>
-      <pose>1.08 0.22 0.99 0 0 0</pose>
+      <pose>1.08 0 0.99 0 0 0</pose>
       <link name="basket_link">
         <visual name="base_visual">
           <geometry>
@@ -270,7 +270,7 @@
 
     <model name="target_cube">
       <static>false</static>
-      <pose>0.62 -0.14 1.00 0 0 0</pose>
+      <pose>0.62 -0.18 1.00 0 0 0</pose>
       <link name="cube_link">
         <inertial>
           <mass>0.08</mass>
@@ -336,7 +336,7 @@
 
     <model name="target_cube_green">
       <static>false</static>
-      <pose>0.62 0.14 1.00 0 0 0</pose>
+      <pose>0.62 0.18 1.00 0 0 0</pose>
       <link name="cube_link">
         <inertial>
           <mass>0.08</mass>
