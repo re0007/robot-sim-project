@@ -8,13 +8,15 @@ This project started as a ROS 2 C++ robot-arm simulation and has been extended i
 
 ## Demos
 
-### Assisted Lift-Hold Demo
+### RGB Color Sorting Demo
 
-![Assisted lift-hold demo](docs/images/stage19_lift_hold_demo.gif)
+![RGB color sorting demo](docs/images/color_sorting_demo.gif)
 
-[Open the WebM recording](docs/images/stage19_lift_hold_demo.webm)
+[Open the WebM recording](docs/images/color_sorting_demo.webm)
 
-This demo shows the robot arm starting from the task reset pose, closing the gripper around the table-top cube, lifting the cube, and holding it in the air. The lift-and-hold segment uses the documented assisted Gazebo pose update path while contact-aware grasp constraints are still future work.
+This demo shows the current embodied-AI control framework: a top-down RGB camera detects red / blue / green cubes, the task manager selects each color, the arm approaches and closes the gripper, the assisted grasp constraint carries the cube to the matching color basket, releases it, and resets for the next target.
+
+Note: the current grasp is an engineering assisted constraint for framework validation, not a final contact-physics grasp. The next hardening step is to replace it with Gazebo contact sensors or fixed-joint attachment logic.
 
 ## Project Highlights
 
