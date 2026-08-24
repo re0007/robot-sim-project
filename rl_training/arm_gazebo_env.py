@@ -68,7 +68,7 @@ class ArmGazeboEnv(BaseEnv):
         self.step_timeout = step_timeout
         self.settle_time = settle_time
         self.require_cube_reset = require_cube_reset
-        self.observation_size = 20
+        self.observation_size = 22
         self._data = StepData()
 
         self.action_pub = self.node.create_publisher(
@@ -89,7 +89,7 @@ class ArmGazeboEnv(BaseEnv):
 
         if spaces is not None:
             self.action_space = spaces.Box(
-                low=-1.0, high=1.0, shape=(4,), dtype=np.float32)
+                low=-1.0, high=1.0, shape=(5,), dtype=np.float32)
             self.observation_space = spaces.Box(
                 low=-np.inf, high=np.inf, shape=(self.observation_size,), dtype=np.float32)
 
@@ -107,11 +107,12 @@ class ArmGazeboEnv(BaseEnv):
             np.random.seed(seed)
 
         self._data = StepData()
-        self._call_optional_trigger(
-            self.cube_reset_client,
-            "/arm_task/reset_cube",
-            required=self.require_cube_reset,
-        )
+        if self.require_cube_reset:
+            self._call_optional_trigger(
+                self.cube_reset_client,
+                "/arm_task/reset_cube",
+                required=True,
+            )
         self._call_trigger(self.task_reset_client, "/arm_task/reset")
         self._call_trigger(self.evaluator_reset_client, "/arm_task/evaluator_reset")
         self._spin_for(self.settle_time)
@@ -121,8 +122,8 @@ class ArmGazeboEnv(BaseEnv):
 
     def step(self, action: np.ndarray) -> Tuple[np.ndarray, float, bool, bool, Dict[str, Any]]:
         action = np.asarray(action, dtype=np.float64).reshape(-1)
-        if action.shape != (4,):
-            raise ValueError(f"Expected action shape (4,), got {action.shape}")
+        if action.shape != (5,):
+            raise ValueError(f"Expected action shape (5,), got {action.shape}")
 
         clipped_action = np.clip(action, -1.0, 1.0)
         self._data.reward = None
@@ -256,7 +257,7 @@ class ArmGazeboEnv(BaseEnv):
 
 
 def sample_random_action() -> np.ndarray:
-    return np.random.uniform(low=-1.0, high=1.0, size=(4,)).astype(np.float32)
+    return np.random.uniform(low=-1.0, high=1.0, size=(5,)).astype(np.float32)
 
 
 def main() -> None:

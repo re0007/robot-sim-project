@@ -27,14 +27,18 @@ public:
       });
 
     target_cube_pose_subscription_ = create_subscription<std_msgs::msg::Float64MultiArray>(
-      "/arm_task/target_cube_pose", 10,
+      "/color_sorting/red_cube_pose", 10,
       [this](const std_msgs::msg::Float64MultiArray::SharedPtr msg) {
         update_target_cube_pose(*msg);
       });
-
+    commanded_state_subscription_ = create_subscription<std_msgs::msg::Float64MultiArray>(
+      "/arm_task/commanded_state", 10,
+      [this](const std_msgs::msg::Float64MultiArray::SharedPtr msg) {
+        update_commanded_state(*msg);
+      });
     RCLCPP_INFO(
       get_logger(),
-      "Arm observation publisher started. /arm_task/observation is 20D: joint positions, joint velocities, end-effector xyz, cube xyz, ee-to-cube xyz, distance.");
+      "Arm observation publisher started. /arm_task/observation is 22D: joint positions, joint velocities, end-effector xyz, cube xyz, ee-to-cube xyz, distance.");
   }
 
 private:
@@ -53,12 +57,14 @@ private:
     }
 
     std_msgs::msg::Float64MultiArray observation;
-    observation.data.reserve(20);
+    observation.data.reserve(22);
 
+    observation.data.push_back(base_yaw_position_);
     for (const auto & joint_name : joint_names_) {
       observation.data.push_back(read_value(joint_state.position, joint_index, joint_name));
     }
 
+    observation.data.push_back(0.0);
     for (const auto & joint_name : joint_names_) {
       observation.data.push_back(read_value(joint_state.velocity, joint_index, joint_name));
     }
@@ -90,20 +96,24 @@ private:
 
   static Point3 estimate_end_effector_position(const std::vector<double> & observation)
   {
-    const double shoulder = observation[0];
-    const double elbow = observation[1];
-    const double wrist = observation[2];
+    const double shoulder = observation[1];
+    const double elbow = observation[2];
+    const double wrist = observation[3];
+    const double base_yaw = observation[0];
 
     const double theta1 = shoulder;
     const double theta2 = shoulder + elbow;
     const double theta3 = shoulder + elbow + wrist;
 
-    Point3 position{
+    const double planar_reach =
       link1_length_ * std::sin(theta1) +
         link2_length_ * std::sin(theta2) +
         link3_length_ * std::sin(theta3) +
-        gripper_tip_length_ * std::sin(theta3),
-      0.0,
+        gripper_tip_length_ * std::sin(theta3);
+
+    Point3 position{
+      planar_reach * std::cos(base_yaw),
+      planar_reach * std::sin(base_yaw),
       shoulder_height_ +
         link1_length_ * std::cos(theta1) +
         link2_length_ * std::cos(theta2) +
@@ -121,13 +131,21 @@ private:
         get_logger(),
         *get_clock(),
         5000,
-        "Ignoring /arm_task/target_cube_pose with %zu values. Expected at least 3.",
+        "Ignoring /color_sorting/red_cube_pose with %zu values. Expected at least 3.",
         msg.data.size());
       return;
     }
 
     target_cube_position_ = {msg.data[0], msg.data[1], msg.data[2]};
     has_live_cube_pose_ = true;
+  }
+
+  void update_commanded_state(const std_msgs::msg::Float64MultiArray & msg)
+  {
+    if (msg.data.size() < 1) {
+      return;
+    }
+    base_yaw_position_ = msg.data[0];
   }
 
   static double read_value(
@@ -157,11 +175,13 @@ private:
   static constexpr double link3_length_ = 0.45;
   static constexpr double gripper_tip_length_ = 0.25;
   bool has_live_cube_pose_ = false;
-  Point3 target_cube_position_ = {0.65, 0.0, 1.00};
+  double base_yaw_position_ = 0.0;
+  Point3 target_cube_position_ = {0.62, 0.0, 1.00};
 
   rclcpp::Publisher<std_msgs::msg::Float64MultiArray>::SharedPtr observation_publisher_;
   rclcpp::Subscription<sensor_msgs::msg::JointState>::SharedPtr joint_state_subscription_;
   rclcpp::Subscription<std_msgs::msg::Float64MultiArray>::SharedPtr target_cube_pose_subscription_;
+  rclcpp::Subscription<std_msgs::msg::Float64MultiArray>::SharedPtr commanded_state_subscription_;
 };
 
 int main(int argc, char * argv[])

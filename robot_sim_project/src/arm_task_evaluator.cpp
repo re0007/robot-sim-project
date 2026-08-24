@@ -44,7 +44,7 @@ public:
     action_subscription_ = create_subscription<std_msgs::msg::Float64MultiArray>(
       "/arm_task/action", 10,
       [this](const std_msgs::msg::Float64MultiArray::SharedPtr msg) {
-        if (msg->data.size() == 4) {
+        if (msg->data.size() == 5) {
           ++step_count_;
         }
       });
@@ -121,7 +121,7 @@ private:
   static double compute_velocity_norm(const std::vector<double> & observation)
   {
     double sum_squared_velocity = 0.0;
-    for (std::size_t i = 5; i < 10; ++i) {
+    for (std::size_t i = 6; i < 12; ++i) {
       sum_squared_velocity += observation[i] * observation[i];
     }
     return std::sqrt(sum_squared_velocity);
@@ -193,11 +193,11 @@ private:
     step_count_ = 0;
   }
 
-  static constexpr std::size_t observation_size_ = 20;
-  static constexpr std::size_t left_finger_index_ = 3;
-  static constexpr std::size_t right_finger_index_ = 4;
-  static constexpr std::size_t cube_z_index_ = 15;
-  static constexpr std::size_t distance_index_ = 19;
+  static constexpr std::size_t observation_size_ = 22;
+  static constexpr std::size_t left_finger_index_ = 4;
+  static constexpr std::size_t right_finger_index_ = 5;
+  static constexpr std::size_t cube_z_index_ = 17;
+  static constexpr std::size_t distance_index_ = 21;
   static constexpr double max_gripper_opening_ = 0.04;
   double velocity_penalty_scale_;
   double success_reward_;

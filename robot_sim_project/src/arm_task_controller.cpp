@@ -53,7 +53,7 @@ public:
 
     RCLCPP_INFO(
       get_logger(),
-      "Arm task controller started. Publish Float64MultiArray [shoulder, elbow, wrist, gripper] deltas to /arm_task/action; call /arm_task/reset to reset.");
+      "Arm task controller started. Publish Float64MultiArray [base_yaw, shoulder, elbow, wrist, gripper] deltas to /arm_task/action; call /arm_task/reset to reset.");
   }
 
 private:
@@ -64,10 +64,10 @@ private:
 
   void handle_action(const std_msgs::msg::Float64MultiArray & msg)
   {
-    if (msg.data.size() != 4) {
+    if (msg.data.size() != 5) {
       RCLCPP_WARN(
         get_logger(),
-        "Ignoring /arm_task/action with %zu values. Expected 4 values: shoulder, elbow, wrist, gripper.",
+        "Ignoring /arm_task/action with %zu values. Expected 5 values: base_yaw, shoulder, elbow, wrist, gripper.",
         msg.data.size());
       return;
     }
@@ -81,8 +81,11 @@ private:
     arm_command_[2] = clamp(
       arm_command_[2] + clamp(msg.data[2], -1.0, 1.0) * action_scale_,
       arm_lower_limits_[2], arm_upper_limits_[2]);
+    arm_command_[3] = clamp(
+      arm_command_[3] + clamp(msg.data[3], -1.0, 1.0) * action_scale_,
+      arm_lower_limits_[3], arm_upper_limits_[3]);
     gripper_command_ = clamp(
-      gripper_command_ + clamp(msg.data[3], -1.0, 1.0) * gripper_action_scale_, 0.0, 0.04);
+      gripper_command_ + clamp(msg.data[4], -1.0, 1.0) * gripper_action_scale_, 0.0, 0.04);
 
     publish_commands();
   }
@@ -97,7 +100,7 @@ private:
   void publish_commands()
   {
     std_msgs::msg::Float64MultiArray arm_msg;
-    arm_msg.data = {arm_command_[0], arm_command_[1], arm_command_[2]};
+    arm_msg.data = {arm_command_[1], arm_command_[2], arm_command_[3]};
     arm_publisher_->publish(arm_msg);
 
     std_msgs::msg::Float64MultiArray gripper_msg;
@@ -105,19 +108,24 @@ private:
     gripper_publisher_->publish(gripper_msg);
 
     std_msgs::msg::Float64MultiArray state_msg;
-    state_msg.data = {arm_command_[0], arm_command_[1], arm_command_[2], gripper_command_};
+    state_msg.data = {
+      arm_command_[0],
+      arm_command_[1],
+      arm_command_[2],
+      arm_command_[3],
+      gripper_command_};
     commanded_state_publisher_->publish(state_msg);
   }
 
-  std::array<double, 3> arm_command_;
+  std::array<double, 4> arm_command_;
   double gripper_command_;
   double action_scale_;
   double gripper_action_scale_;
 
-  inline static constexpr std::array<double, 3> home_arm_command_ = {-0.52, 1.16, 1.37};
+  inline static constexpr std::array<double, 4> home_arm_command_ = {0.0, 0.0, 0.0, 0.0};
   inline static constexpr double home_gripper_command_ = 0.04;
-  inline static constexpr std::array<double, 3> arm_lower_limits_ = {-1.00, -1.30, -1.30};
-  inline static constexpr std::array<double, 3> arm_upper_limits_ = {1.20, 1.40, 1.40};
+  inline static constexpr std::array<double, 4> arm_lower_limits_ = {-1.57, -1.00, -1.30, -1.30};
+  inline static constexpr std::array<double, 4> arm_upper_limits_ = {1.57, 1.20, 1.40, 1.40};
 
   rclcpp::Publisher<std_msgs::msg::Float64MultiArray>::SharedPtr arm_publisher_;
   rclcpp::Publisher<std_msgs::msg::Float64MultiArray>::SharedPtr gripper_publisher_;

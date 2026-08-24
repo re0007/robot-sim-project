@@ -59,9 +59,9 @@ class ColorSortingGazeboEnv(BaseEnv):
         self.scene_reset_client = self.node.create_client(Trigger, "/color_sorting/reset_scene")
         self.sorting_reset_client = self.node.create_client(Trigger, "/color_sorting/reset")
 
-        self.observation_size = 46
+        self.observation_size = 49
         if spaces is not None:
-            self.action_space = spaces.Box(low=-1.0, high=1.0, shape=(4,), dtype=np.float32)
+            self.action_space = spaces.Box(low=-1.0, high=1.0, shape=(5,), dtype=np.float32)
             self.observation_space = spaces.Box(
                 low=-np.inf, high=np.inf, shape=(self.observation_size,), dtype=np.float32)
 
@@ -72,10 +72,13 @@ class ColorSortingGazeboEnv(BaseEnv):
         options: Optional[Dict[str, Any]] = None,
     ) -> Tuple[np.ndarray, Dict[str, Any]]:
         del options
+        self.active_target = None
+        self.sorting_state = {}
+        base_observation, info = self.base_env.reset(seed=seed)
         self._call_optional_trigger(self.scene_reset_client, "/color_sorting/reset_scene")
         self._call_optional_trigger(self.sorting_reset_client, "/color_sorting/reset")
-        base_observation, info = self.base_env.reset(seed=seed)
         self._spin_for(0.5)
+        base_observation = self.base_env._wait_for_observation()
         self.prev_completed = self._completed_count()
         return self._compose_observation(base_observation), self._make_info(info)
 
@@ -120,12 +123,12 @@ class ColorSortingGazeboEnv(BaseEnv):
         if 0 <= color_id < 3:
             color_one_hot[color_id] = 1.0
 
-        stage_one_hot = np.zeros(8, dtype=np.float32)
+        stage_one_hot = np.zeros(9, dtype=np.float32)
         stage_id = int(target[7])
-        if 0 <= stage_id < 8:
+        if 0 <= stage_id < 9:
             stage_one_hot[stage_id] = 1.0
 
-        ee = base_observation[10:13].astype(np.float32)
+        ee = base_observation[12:15].astype(np.float32)
         block = target[1:4].astype(np.float32)
         basket = target[4:7].astype(np.float32)
         completed = target[8:11].astype(np.float32)
@@ -174,4 +177,4 @@ class ColorSortingGazeboEnv(BaseEnv):
 
 
 def sample_color_sorting_action() -> np.ndarray:
-    return np.random.uniform(low=-1.0, high=1.0, size=(4,)).astype(np.float32)
+    return np.random.uniform(low=-1.0, high=1.0, size=(5,)).astype(np.float32)

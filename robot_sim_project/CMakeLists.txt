@@ -41,8 +41,10 @@ install(TARGETS
 )
 
 install(PROGRAMS
+  scripts/base_yaw_model_controller.py
   scripts/color_block_detector.py
   scripts/color_sorting_scene_reset_service.py
+  scripts/contact_monitor.py
   scripts/cube_reset_service.py
   scripts/grasp_constraint_node.py
   scripts/gazebo_named_pose_publisher.py

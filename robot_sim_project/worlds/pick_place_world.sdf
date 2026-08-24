@@ -23,6 +23,10 @@
       name="gz::sim::systems::Sensors">
       <render_engine>ogre2</render_engine>
     </plugin>
+    <plugin
+      filename="gz-sim-contact-system"
+      name="gz::sim::systems::Contact">
+    </plugin>
 
     <light name="sun" type="directional">
       <cast_shadows>true</cast_shadows>
@@ -69,6 +73,14 @@
               <size>0.8 0.6 0.08</size>
             </box>
           </geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>2.0</mu>
+                <mu2>2.0</mu2>
+              </ode>
+            </friction>
+          </surface>
         </collision>
         <visual name="top_visual">
           <pose>0 0 0.92 0 0 0</pose>
@@ -273,11 +285,11 @@
       <pose>0.62 -0.18 1.00 0 0 0</pose>
       <link name="cube_link">
         <inertial>
-          <mass>0.08</mass>
+          <mass>0.03</mass>
           <inertia>
-            <ixx>0.000085</ixx>
-            <iyy>0.000085</iyy>
-            <izz>0.000085</izz>
+            <ixx>0.000032</ixx>
+            <iyy>0.000032</iyy>
+            <izz>0.000032</izz>
           </inertia>
         </inertial>
         <collision name="collision">
@@ -286,6 +298,20 @@
               <size>0.08 0.08 0.08</size>
             </box>
           </geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>4.0</mu>
+                <mu2>4.0</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>1000000</kp>
+                <kd>10</kd>
+              </ode>
+            </contact>
+          </surface>
         </collision>
         <visual name="visual">
           <geometry>
@@ -306,11 +332,11 @@
       <pose>0.62 0 1.00 0 0 0</pose>
       <link name="cube_link">
         <inertial>
-          <mass>0.08</mass>
+          <mass>0.03</mass>
           <inertia>
-            <ixx>0.000085</ixx>
-            <iyy>0.000085</iyy>
-            <izz>0.000085</izz>
+            <ixx>0.000032</ixx>
+            <iyy>0.000032</iyy>
+            <izz>0.000032</izz>
           </inertia>
         </inertial>
         <collision name="collision">
@@ -319,6 +345,20 @@
               <size>0.08 0.08 0.08</size>
             </box>
           </geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>4.0</mu>
+                <mu2>4.0</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>1000000</kp>
+                <kd>10</kd>
+              </ode>
+            </contact>
+          </surface>
         </collision>
         <visual name="visual">
           <geometry>
@@ -339,11 +379,11 @@
       <pose>0.62 0.18 1.00 0 0 0</pose>
       <link name="cube_link">
         <inertial>
-          <mass>0.08</mass>
+          <mass>0.03</mass>
           <inertia>
-            <ixx>0.000085</ixx>
-            <iyy>0.000085</iyy>
-            <izz>0.000085</izz>
+            <ixx>0.000032</ixx>
+            <iyy>0.000032</iyy>
+            <izz>0.000032</izz>
           </inertia>
         </inertial>
         <collision name="collision">
@@ -352,6 +392,20 @@
               <size>0.08 0.08 0.08</size>
             </box>
           </geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>4.0</mu>
+                <mu2>4.0</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>1000000</kp>
+                <kd>10</kd>
+              </ode>
+            </contact>
+          </surface>
         </collision>
         <visual name="visual">
           <geometry>

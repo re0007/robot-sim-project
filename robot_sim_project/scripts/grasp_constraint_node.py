@@ -212,7 +212,7 @@ class GraspConstraintNode(Node):
 
     def _tool_direction(self) -> Tuple[float, float]:
         assert self.observation is not None
-        theta = self.observation[0] + self.observation[1] + self.observation[2]
+        theta = self.observation[1] + self.observation[2] + self.observation[3]
         return (math.sin(theta), math.cos(theta))
 
     @staticmethod
@@ -242,11 +242,11 @@ class GraspConstraintNode(Node):
 
     def _ee(self) -> Tuple[float, float, float]:
         assert self.observation is not None
-        return (self.observation[10], self.observation[11], self.observation[12])
+        return (self.observation[12], self.observation[13], self.observation[14])
 
     def _gripper_closed(self) -> float:
         assert self.observation is not None
-        opening = 0.5 * (abs(self.observation[3]) + abs(self.observation[4]))
+        opening = 0.5 * (abs(self.observation[4]) + abs(self.observation[5]))
         return max(0.0, min(1.0, 1.0 - opening / 0.04))
 
     def _set_pose(self, model_name: str, pose: Tuple[float, float, float]) -> bool:

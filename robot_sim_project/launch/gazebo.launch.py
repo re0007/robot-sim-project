@@ -32,9 +32,33 @@ def generate_launch_description():
         additional_env={"LIBGL_ALWAYS_SOFTWARE": "1"},
     )
 
-    named_pose_publisher = Node(
+    red_cube_pose_publisher = Node(
         package="robot_sim_project",
         executable="gazebo_named_pose_publisher.py",
+        parameters=[{
+            "target_entity_name": "target_cube",
+            "output_topic": "/color_sorting/red_cube_pose",
+        }],
+        output="screen",
+    )
+
+    blue_cube_pose_publisher = Node(
+        package="robot_sim_project",
+        executable="gazebo_named_pose_publisher.py",
+        parameters=[{
+            "target_entity_name": "target_cube_blue",
+            "output_topic": "/color_sorting/blue_cube_pose",
+        }],
+        output="screen",
+    )
+
+    green_cube_pose_publisher = Node(
+        package="robot_sim_project",
+        executable="gazebo_named_pose_publisher.py",
+        parameters=[{
+            "target_entity_name": "target_cube_green",
+            "output_topic": "/color_sorting/green_cube_pose",
+        }],
         output="screen",
     )
 
@@ -69,9 +93,9 @@ def generate_launch_description():
         output="screen",
     )
 
-    grasp_constraint_node = Node(
+    contact_monitor = Node(
         package="robot_sim_project",
-        executable="grasp_constraint_node.py",
+        executable="contact_monitor.py",
         output="screen",
     )
 
@@ -120,6 +144,12 @@ def generate_launch_description():
         output="screen",
     )
 
+    base_yaw_model_controller = Node(
+        package="robot_sim_project",
+        executable="base_yaw_model_controller.py",
+        output="screen",
+    )
+
     arm_observation_publisher = Node(
         package="robot_sim_project",
         executable="arm_observation_publisher",
@@ -158,13 +188,17 @@ def generate_launch_description():
             target_action=gripper_position_controller_spawner,
             on_exit=[
                 arm_task_controller,
+                base_yaw_model_controller,
                 arm_observation_publisher,
                 arm_task_evaluator,
                 color_sorting_scene_reset_service,
                 color_camera_bridge,
+                red_cube_pose_publisher,
+                blue_cube_pose_publisher,
+                green_cube_pose_publisher,
                 color_block_detector,
                 sorting_task_manager,
-                grasp_constraint_node,
+                contact_monitor,
             ],
         )
     )
@@ -173,7 +207,6 @@ def generate_launch_description():
         [
             robot_state_publisher,
             gazebo,
-            named_pose_publisher,
             cube_reset_service,
             spawn_entity,
             start_joint_state_broadcaster,
