@@ -56,6 +56,16 @@ class SortingTaskManager(Node):
         self.gripper_closed_threshold = float(
             self.declare_parameter("gripper_closed_threshold", 0.72).value)
         self.lift_height = float(self.declare_parameter("lift_height", 0.08).value)
+        self.grasp_hold_seconds = float(
+            self.declare_parameter("grasp_hold_seconds", 1.15).value)
+        self.lift_hold_seconds = float(
+            self.declare_parameter("lift_hold_seconds", 1.20).value)
+        self.move_hold_seconds = float(
+            self.declare_parameter("move_hold_seconds", 2.05).value)
+        self.release_hold_seconds = float(
+            self.declare_parameter("release_hold_seconds", 0.90).value)
+        self.verify_hold_seconds = float(
+            self.declare_parameter("verify_hold_seconds", 0.70).value)
 
         self.detections: Dict[str, Detection] = {}
         self.observation: Optional[List[float]] = None
@@ -63,6 +73,7 @@ class SortingTaskManager(Node):
         self.active_color: Optional[str] = None
         self.stage = "detect"
         self.stage_started = time.monotonic()
+        self.grasp_closed_since: Optional[float] = None
 
         self.target_pub = self.create_publisher(
             Float64MultiArray, "/color_sorting/active_target", 10)
@@ -82,6 +93,7 @@ class SortingTaskManager(Node):
         self.active_color = None
         self.stage = "detect"
         self.stage_started = time.monotonic()
+        self.grasp_closed_since = None
         response.success = True
         response.message = "color sorting task reset"
         return response
@@ -128,15 +140,27 @@ class SortingTaskManager(Node):
         gripper_closed = self._gripper_closed()
         if self.stage == "reach" and self._distance_to_active() < self.reach_distance:
             self._set_stage("grasp")
-        elif self.stage == "grasp" and gripper_closed >= self.gripper_closed_threshold:
+        elif (
+            self.stage == "grasp"
+            and gripper_closed >= self.gripper_closed_threshold
+            and self._grasp_closed_elapsed() > self.grasp_hold_seconds
+        ):
             self._set_stage("lift")
-        elif self.stage == "lift" and (self._active_cube_lifted() or (elapsed > self.stage_timeout and gripper_closed >= self.gripper_closed_threshold)):
+        elif (
+            self.stage == "lift"
+            and gripper_closed >= self.gripper_closed_threshold
+            and elapsed > self.lift_hold_seconds
+        ):
             self._set_stage("move_to_basket")
-        elif self.stage == "move_to_basket" and elapsed > self.stage_timeout and gripper_closed >= self.gripper_closed_threshold:
+        elif (
+            self.stage == "move_to_basket"
+            and elapsed > self.move_hold_seconds
+            and gripper_closed >= self.gripper_closed_threshold
+        ):
             self._set_stage("release")
-        elif self.stage == "release" and self._gripper_open():
+        elif self.stage == "release" and self._gripper_open() and elapsed > self.release_hold_seconds:
             self._set_stage("verify")
-        elif self.stage == "verify" and elapsed > 0.5:
+        elif self.stage == "verify" and elapsed > self.verify_hold_seconds:
             if self.active_color is not None:
                 self.completed[self.active_color] = True
             self.active_color = None
@@ -146,6 +170,13 @@ class SortingTaskManager(Node):
         if self.stage != stage:
             self.stage = stage
             self.stage_started = time.monotonic()
+            self.grasp_closed_since = None
+
+    def _grasp_closed_elapsed(self) -> float:
+        if self.grasp_closed_since is None:
+            self.grasp_closed_since = time.monotonic()
+            return 0.0
+        return time.monotonic() - self.grasp_closed_since
 
     def _select_next_color(self) -> Optional[str]:
         for color in COLORS:
